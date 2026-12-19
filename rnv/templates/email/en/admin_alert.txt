@@ -1,0 +1,5 @@
+Subject: [RPNV] {{ subject }}
+{{ body }}
+
+--
+{{ site_name }}{% if settings.public_base_url %} – {{ settings.public_base_url.rstrip("/") }}/admin/{% endif %}

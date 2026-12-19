@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ _("Confirm your email address") }} – {{ settings.short_name }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  {% if svc %}
+  <h1>{{ _("Confirm your email address") }}</h1>
+  <p>
+    {% if svc.pending_email %}{{ _("Confirm {email} as the new email address for {service}.", email=svc.pending_email, service=svc.display_name) }}
+    {% else %}{{ _("Confirm your email address for {service}.", service=svc.display_name) }}{% endif %}
+  </p>
+  <form method="post" action="/confirm">
+    {{ m.csrf() }}
+    <input type="hidden" name="code" value="{{ code }}">
+    <button type="submit" class="button button-primary">{{ _("Confirm") }}</button>
+  </form>
+  {% else %}
+  <h1>{{ _("Link expired") }}</h1>
+  <p>{{ _("This confirmation link is invalid or has expired. You can request a new code on your service page.") }}</p>
+  <p><a class="button" href="/#manage">{{ _("Find my service") }}</a></p>
+  {% endif %}
+</section>
+{% endblock %}

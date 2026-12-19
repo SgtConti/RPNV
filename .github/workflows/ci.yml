@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"  # weekly, to catch newly published vulnerabilities in the pinned dependencies
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the locked dependencies
+        run: pip install --no-deps --require-hashes -r requirements-dev.txt
+      - name: Tests
+        run: python -m pytest -q
+      - name: Danish translations
+        run: python tests/i18n_strings.py
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Known vulnerabilities in the locked dependencies
+        run: |
+          pip install pip-audit==2.10.1
+          pip-audit --strict --disable-pip -r requirements-dev.txt
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker build -t rnv:ci .
+      - name: Start with the hardening of docker-compose.yml and wait until healthy
+        run: |
+          docker run -d --name rnv --read-only --tmpfs /tmp:size=32m,mode=1777 --cap-drop ALL \
+            --security-opt no-new-privileges:true -e RNV_API_DEMO_MODE=true -e RNV_STATION_LIST_URL= rnv:ci
+          for attempt in $(seq 1 30); do
+            if docker exec rnv python -m rnv healthcheck; then docker logs rnv; exit 0; fi
+            sleep 2
+          done
+          docker logs rnv
+          exit 1

@@ -1,0 +1,82 @@
+{% extends "admin/_layout.html" %}
+{% set active_nav = "console" %}
+{% block title %}API console – RPNV admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>API console</h1></div>
+<p class="muted">Run requests against the Rejseplanen API to check access and see what RPNV makes of the answers. Every request counts against the monthly quota.</p>
+{% if error %}<div class="flash flash-error">{{ error }}</div>{% endif %}
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Station search</h2>
+    <form method="post" action="/admin/console">
+      {{ m.csrf() }}
+      <input type="hidden" name="action" value="stations">
+      <div class="field"><label for="q">Name</label><input id="q" type="text" name="q" value="{{ form.q }}" required></div>
+      <button type="submit" class="button button-primary">Search</button>
+    </form>
+    {% if stations is defined %}
+    <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>ID</th><th>Name</th><th>Products</th></tr></thead>
+      <tbody>
+      {% for st in stations %}<tr><td><code>{{ st.id }}</code></td><td>{{ st.name }}</td><td>{{ st.products|products_label }}</td></tr>
+      {% else %}<tr><td colspan="3" class="muted">No stations found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Route query</h2>
+    <form method="post" action="/admin/console">
+      {{ m.csrf() }}
+      <input type="hidden" name="action" value="route">
+      <div class="inline-grid">
+        <div class="field"><label for="origin_id">From ID</label><input id="origin_id" type="text" name="origin_id" value="{{ form.origin_id }}" required></div>
+        <div class="field"><label for="origin_name">From name <span class="muted">(optional)</span></label><input id="origin_name" type="text" name="origin_name" value="{{ form.origin_name }}"></div>
+        <div class="field"><label for="dest_id">To ID</label><input id="dest_id" type="text" name="dest_id" value="{{ form.dest_id }}" required></div>
+        <div class="field"><label for="dest_name">To name <span class="muted">(optional)</span></label><input id="dest_name" type="text" name="dest_name" value="{{ form.dest_name }}"></div>
+        <div class="field"><label for="date">Date</label><input id="date" type="date" name="date" value="{{ form.date }}" required></div>
+        <div class="field"><label for="time">Time</label><input id="time" type="time" name="time" value="{{ form.time }}" required></div>
+        <div class="field"><label for="duration">Duration (min)</label><input id="duration" type="number" name="duration" min="1" max="1439" value="{{ form.duration }}"></div>
+        <div class="field"><label for="mode">Mode</label>
+          <select id="mode" name="mode"><option value="direct" {% if form.mode != "changes" %}selected{% endif %}>Direct (departureBoard)</option><option value="changes" {% if form.mode == "changes" %}selected{% endif %}>With changes (trip)</option></select></div>
+        <div class="field"><label for="max_changes">Max changes</label><input id="max_changes" type="number" name="max_changes" min="0" max="3" value="{{ form.max_changes }}"></div>
+      </div>
+      <details class="field"><summary>Products</summary>
+        <div class="checks">{% for bit, label in product_classes %}<label class="check"><input type="checkbox" name="products" value="{{ bit }}" {% if (form.products|int // bit) % 2 == 1 %}checked{% endif %}> {{ label }}</label>{% endfor %}</div>
+      </details>
+      <button type="submit" class="button button-primary">Run</button>
+    </form>
+  </section>
+</div>
+
+{% if journeys is defined %}
+<section class="card">
+  <h2>Parsed journeys ({{ journeys|length }})</h2>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Train</th><th>Departure</th><th>Arrival</th><th>Track</th><th>Cancelled</th><th>Messages</th><th>Key</th></tr></thead>
+    <tbody>
+    {% for j in journeys %}
+      <tr class="{% if j.cancelled %}row-cancelled{% elif j.dep_delay > 0 or j.arr_delay > 0 %}row-delayed{% endif %}">
+        <td>{{ j.name }}<div class="muted small">{{ j.direction }}</div></td>
+        <td class="nowrap">{{ j.planned_dep.strftime("%d.%m. %H:%M") }}{% if j.rt_dep %} → {{ j.rt_dep|hhmm }} ({{ "%+d"|format(j.dep_delay) }}){% endif %}</td>
+        <td class="nowrap">{{ j.planned_arr|hhmm }}{% if j.rt_arr %} → {{ j.rt_arr|hhmm }} ({{ "%+d"|format(j.arr_delay) }}){% endif %}</td>
+        <td>{{ j.dep_track_label or "–" }}</td>
+        <td>{% if j.cancelled %}yes – {{ j.cancel_reason }}{% elif j.partially_cancelled %}partly{% else %}no{% endif %}</td>
+        <td class="small">{{ j.messages|join(" · ") }}</td>
+        <td class="small"><code>{{ j.key }}</code></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="muted">No journeys.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if raw %}<details><summary>Raw response</summary><pre class="code">{{ raw }}</pre></details>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

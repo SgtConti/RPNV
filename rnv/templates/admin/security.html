@@ -1,0 +1,51 @@
+{% extends "admin/_layout.html" %}
+{% set active_nav = "security" %}
+{% block title %}Security – RPNV admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Security</h1></div>
+
+{% if initial_file %}
+<div class="flash flash-error">The generated initial password is still stored in <code>{{ boot.data_dir }}/initial-admin-password.txt</code>. Change the password below – the file is deleted automatically.</div>
+{% endif %}
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Change password</h2>
+    <form method="post" action="/admin/security/password">
+      {{ m.csrf() }}
+      <div class="field"><label for="current">Current password</label><input id="current" type="password" name="current" required autocomplete="current-password"></div>
+      <div class="field"><label for="new">New password</label><input id="new" type="password" name="new" minlength="{{ min_length }}" required autocomplete="new-password">
+        <p class="hint">At least {{ min_length }} characters. A long passphrase is best.</p></div>
+      <div class="field"><label for="confirm">Repeat new password</label><input id="confirm" type="password" name="confirm" minlength="{{ min_length }}" required autocomplete="new-password"></div>
+      <button type="submit" class="button button-primary">Change password</button>
+    </form>
+    <p class="muted small">Last changed {{ account.password_changed_at|localtime }}. Changing it logs out all other admin sessions.</p>
+  </section>
+
+  <section class="card">
+    <h2>Two-factor authentication</h2>
+    <p>Status: {% if account.totp_secret %}<span class="badge badge-active">enabled</span>{% else %}<span class="badge badge-cancelled">not set up</span>{% endif %}</p>
+    <p>To move to a new phone, reset it here and set up the new authenticator at the next login.</p>
+    <form method="post" action="/admin/security/totp-reset">
+      {{ m.csrf() }}
+      <div class="field"><label for="t-current">Password</label><input id="t-current" type="password" name="current" required autocomplete="current-password"></div>
+      <div class="field"><label for="t-code">Current authenticator code</label><input id="t-code" type="text" name="code" class="code-input" inputmode="numeric" maxlength="7" required autocomplete="one-time-code"></div>
+      <button type="submit" class="button button-danger-outline">Reset two-factor authentication</button>
+    </form>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Sessions</h2>
+  <p>Log out every other browser that is logged in to the admin area.</p>
+  <form method="post" action="/admin/security/logout-all">{{ m.csrf() }}<button type="submit" class="button">Log out other sessions</button></form>
+</section>
+
+<section class="card">
+  <h2>Locked out?</h2>
+  <p>With access to the server you can reset the password (and the authenticator) from the command line:</p>
+  <pre class="code">docker compose exec rnv python -m rnv reset-admin</pre>
+  <p class="muted small">Options: <code>--password</code> to type the new password instead of getting a random one, <code>--keep-totp</code> to keep the authenticator.
+    If the login only answers “Too many attempts” in a browser that has not logged in before, restart RPNV: the counters are kept in memory.</p>
+</section>
+{% endblock %}

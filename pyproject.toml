@@ -1,0 +1,12 @@
+[project]
+name = "rnv"
+version = "1.0.0"
+description = "Rejseplan Notifikations Værktøj – alerts for cancelled and delayed Danish trains by email, push and chat"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient` is deprecated"]

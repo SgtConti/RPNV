@@ -1,0 +1,73 @@
+{% extends "admin/_layout.html" %}
+{% set active_nav = "privacy" %}
+{% block title %}Privacy request #{{ item.id }} – RPNV admin{% endblock %}
+{% block content %}
+<p class="small"><a href="/admin/privacy">← All privacy requests</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ "Copy of data" if item.kind == "access" else "Deletion" }} – request #{{ item.id }}</h1>
+    <p class="muted">{{ item.email }} · received {{ item.created_at|localtime }} · language {{ item.lang|upper }}</p>
+  </div>
+  <span class="badge badge-{{ {'open': 'pending', 'completed': 'active', 'rejected': 'cancelled'}.get(item.status, 'muted') }}">{{ item.status }}</span>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Request</h2>
+    <dl class="facts">
+      <dt>Confirmed</dt><dd>{{ item.verified_at|localtime if item.verified_at else "not yet – waiting for the sender" }}</dd>
+      <dt>Answer by</dt><dd>{% if due %}{{ due|localtime("%d.%m.%Y") }}{% if overdue %} <strong class="text-bad">overdue</strong>{% endif %}{% else %}–{% endif %}</dd>
+      {% if item.completed_at %}<dt>Handled</dt><dd>{{ item.completed_at|localtime }}</dd>{% endif %}
+      {% if item.resolution %}<dt>Outcome</dt><dd>{{ item.resolution }}</dd>{% endif %}
+    </dl>
+    {% if item.message %}<h3>Message from the sender</h3><p class="pre-line">{{ item.message }}</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Data found for {{ item.email }}</h2>
+    <dl class="facts">
+      <dt>Services</dt><dd>{{ found.services }}</dd>
+      <dt>Log entries</dt><dd>{{ found.events }}</dd>
+      <dt>Emails</dt><dd>{{ found.emails }}</dd>
+      <dt>Data requests</dt><dd>{{ found.data_requests }}</dd>
+    </dl>
+    <ul class="plain-list">
+      {% for svc in services %}<li><a href="/admin/services/{{ svc.id }}"><code>{{ svc.serial }}</code></a> {{ svc.route_label }} – {{ status_labels.get(svc.status, svc.status) }}</li>{% endfor %}
+    </ul>
+    <p><a class="button button-small" href="/admin/privacy/{{ item.id }}/export">Download data export (JSON)</a></p>
+  </section>
+</div>
+
+{% if item.status == "open" %}
+<section class="card">
+  <h2>Answer the request</h2>
+  <p class="muted small">The requester gets an email in their language with your optional message.</p>
+  <form method="post" action="/admin/privacy/{{ item.id }}">
+    {{ m.csrf() }}
+    <div class="field">
+      <label for="reply">Message to the requester <span class="muted">(optional; required for rejections)</span></label>
+      <textarea id="reply" name="reply" rows="3" maxlength="2000"></textarea>
+    </div>
+    <div class="button-row">
+      {% if item.kind == "access" %}
+      <button type="submit" name="action" value="send_export" class="button button-primary">Email the data export and close</button>
+      {% else %}
+      <label class="check"><input type="checkbox" name="confirm" value="1"> Delete all data for {{ item.email }}</label>
+      <button type="submit" name="action" value="erase" class="button button-danger">Delete the data and close</button>
+      {% endif %}
+      <button type="submit" name="action" value="complete" class="button">Mark as handled</button>
+      <button type="submit" name="action" value="reject" class="button button-danger-outline">Reject</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Internal note</h2>
+  <form method="post" action="/admin/privacy/{{ item.id }}">
+    {{ m.csrf() }}
+    <input type="hidden" name="action" value="note">
+    <div class="field"><textarea name="admin_note" rows="3" aria-label="Internal note">{{ item.admin_note }}</textarea></div>
+    <button type="submit" class="button">Save note</button>
+  </form>
+</section>
+{% endblock %}

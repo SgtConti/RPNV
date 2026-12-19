@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ _("Confirm your request") }} – {{ settings.short_name }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  {% if done %}
+  <h1>{{ _("Thank you") }}</h1>
+  <p>{{ _("Your request is confirmed. We will answer within {days} days.", days=settings.privacy_deadline_days) }}</p>
+  <p><a class="button" href="/">{{ _("Back to the front page") }}</a></p>
+  {% elif req %}
+  <h1>{{ _("Confirm your request") }}</h1>
+  <p>{% if req.kind == "deletion" %}{{ _("Please confirm that all data about {email} should be deleted.", email=req.email) }}{% else %}{{ _("Please confirm that you want a copy of all data about {email}.", email=req.email) }}{% endif %}</p>
+  <form method="post" action="/privacy/verify">
+    {{ m.csrf() }}
+    <input type="hidden" name="code" value="{{ code }}">
+    <button type="submit" class="button button-primary">{{ _("Confirm request") }}</button>
+  </form>
+  {% else %}
+  <h1>{{ _("Link expired") }}</h1>
+  <p>{{ _("This link is invalid or has expired. Please send the request again.") }}</p>
+  <p><a class="button" href="/privacy#your-data">{{ _("Privacy policy") }}</a></p>
+  {% endif %}
+</section>
+{% endblock %}

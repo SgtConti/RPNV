@@ -1,0 +1,8 @@
+Subject: Din henvendelse om dine data
+Hej,
+
+din anmodning om {% if kind == "deletion" %}at slette dine data{% else %}en kopi af dine data{% endif %} er behandlet.
+
+{{ reply }}
+
+– {{ site_name }}

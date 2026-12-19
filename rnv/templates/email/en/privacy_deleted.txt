@@ -1,0 +1,12 @@
+Subject: Your data has been deleted
+Hello,
+
+as requested, we have deleted the data stored about this email address: {{ counts.services }} service(s) and their history.
+{% if reply %}
+
+{{ reply }}
+{% endif %}
+
+A record of your request is kept for documentation and deleted automatically after {{ settings.privacy_request_retention_days }} days.
+
+– {{ site_name }}

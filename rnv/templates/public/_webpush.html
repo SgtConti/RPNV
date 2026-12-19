@@ -1,0 +1,31 @@
+{# Connects browsers to a service. Expects: svc, browsers, webpush_key, webpush_from ("created" | "manage"). #}
+<h2>{{ _("Browser notifications") }}</h2>
+{% if browsers %}
+<p>{{ _("These browsers show your notifications:") }}</p>
+<ul class="plain-list">
+  {% for browser in browsers %}
+  <li data-webpush-browser="{{ browser.endpoint|endpoint_hash }}">
+    <form method="post" action="/manage/webpush/remove" class="inline-form">
+      {{ m.csrf() }}
+      <input type="hidden" name="id" value="{{ browser.id }}">
+      <span><strong>{{ browser.label or _("Browser") }}</strong> <span data-this-browser hidden>({{ _("this browser") }})</span> <span class="muted small">{{ _("since {date}", date=browser.created_at|localtime("%d.%m.%Y")) }}</span></span>
+      <button type="submit" class="button button-small">{{ _("Remove") }}</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>{{ _("No browser is connected yet, so you will not get any alerts. Turn them on in the browser that should show them – on your phone, for example.") }}</p>
+{% endif %}
+<form method="post" action="/manage/webpush" data-webpush="{{ webpush_key }}"
+  data-unsupported="{{ _("This browser cannot show notifications from websites. Open your service page in another browser, or choose another channel there.") }}"
+  data-ios="{{ _("On an iPhone or iPad, this works once the site is on your home screen: tap Share, then “Add to Home Screen”. Open it from there, open your service with the serial number, and turn on notifications.") }}"
+  data-blocked="{{ _("This browser blocks notifications from this site. Allow them in the browser's settings for this site, then try again.") }}"
+  data-failed="{{ _("The browser could not turn on notifications – please try again.") }}">
+  {{ m.csrf() }}
+  <input type="hidden" name="from" value="{{ webpush_from }}">
+  <input type="hidden" name="endpoint"><input type="hidden" name="p256dh"><input type="hidden" name="auth">
+  <p><button type="submit" class="button button-primary">{{ _("Turn on notifications in this browser") }}</button></p>
+  <p class="hint" data-webpush-note role="status" hidden></p>
+</form>
+<p class="hint">{{ _("To use another phone or computer as well, open your service page there.") }}</p>

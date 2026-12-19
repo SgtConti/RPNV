@@ -1,0 +1,79 @@
+{% extends "admin/_layout.html" %}
+{% set active_nav = "dashboard" %}
+{% block title %}Dashboard – RPNV admin{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <div class="button-row">
+    <form method="post" action="/admin/poller/run">{{ m.csrf() }}<button type="submit" class="button">Check all routes now</button></form>
+    <form method="post" action="/admin/poller/toggle">{{ m.csrf() }}<button type="submit" class="button {% if settings.poller_enabled %}button-danger-outline{% else %}button-primary{% endif %}">{% if settings.poller_enabled %}Pause polling{% else %}Resume polling{% endif %}</button></form>
+  </div>
+</div>
+
+{% if checklist %}
+<section class="card">
+  <h2>Setup</h2>
+  <ul class="checklist">
+    {% for level, text, link in checklist %}<li class="check-{{ level }}"><a href="{{ link }}">{{ text }}</a></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<div class="stats">
+  <a class="stat" href="/admin/services?status=active"><span class="stat-value">{{ counts.get("active", 0) }}</span><span class="stat-label">active services</span></a>
+  <a class="stat" href="/admin/services?status=pending"><span class="stat-value">{{ counts.get("pending", 0) }}</span><span class="stat-label">awaiting approval</span></a>
+  <a class="stat" href="/admin/services?status=unverified"><span class="stat-value">{{ counts.get("unverified", 0) }}</span><span class="stat-label">unconfirmed</span></a>
+  <a class="stat" href="/admin/services"><span class="stat-value">{{ total }}</span><span class="stat-label">services in total</span></a>
+  <a class="stat" href="/admin/events?category=notify"><span class="stat-value">{{ notifications }}</span><span class="stat-label">notifications (24 h)</span></a>
+  <a class="stat {% if failing %}stat-bad{% endif %}" href="/admin/services?status=active"><span class="stat-value">{{ failing }}</span><span class="stat-label">with failing delivery</span></a>
+  <a class="stat {% if overdue_requests %}stat-bad{% endif %}" href="/admin/privacy?status=open"><span class="stat-value">{{ open_requests }}</span><span class="stat-label">open privacy requests{% if overdue_requests %} ({{ overdue_requests }} overdue){% endif %}</span></a>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>API usage</h2>
+    <progress class="meter {% if usage_pct >= 90 %}meter-bad{% elif usage_pct >= 70 %}meter-warn{% endif %}" value="{{ calls_month }}" max="{{ settings.api_monthly_limit }}" aria-label="{{ usage_pct }}% of the monthly limit used">{{ usage_pct }}%</progress>
+    <dl class="facts">
+      <dt>This month</dt><dd>{{ "{:,}".format(calls_month) }} of {{ "{:,}".format(settings.api_monthly_limit) }} calls ({{ usage_pct }}%)</dd>
+      <dt>Polling</dt><dd>{{ "{:,}".format(polling_month) }} of {{ "{:,}".format(settings.api_monthly_limit - settings.api_reserve_calls) }}</dd>
+      <dt>Search &amp; admin</dt><dd>{{ "{:,}".format(other_month) }} of {{ "{:,}".format(settings.api_reserve_calls) }} reserved</dd>
+      <dt>Today</dt><dd>{{ calls_today }} calls{% if errors_today %}, {{ errors_today }} failed{% endif %}</dd>
+      <dt>Forecast</dt><dd>≈ {{ "{:,}".format(forecast_month) }} calls/month at a {{ settings.poll_interval_seconds }} s interval</dd>
+      <dt>Check interval</dt><dd>{{ interval }} s{% if interval > settings.poll_interval_seconds %} <span class="badge badge-delayed">throttled</span>{% endif %}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Poller</h2>
+    <dl class="facts">
+      <dt>State</dt><dd>{% if not settings.poller_enabled %}<span class="badge badge-paused">paused</span>{% elif poller.skipped %}<span class="badge badge-delayed">idle</span> {{ poller.skipped }}{% elif poller.running %}<span class="badge badge-active">running</span>{% else %}<span class="badge badge-muted">not started</span>{% endif %}</dd>
+      <dt>Routes being watched</dt><dd>{{ poller.active_groups }}</dd>
+      <dt>Last check</dt><dd>{{ poller.last_tick|localtime("%d.%m. %H:%M:%S") }}</dd>
+      <dt>Last API call</dt><dd>{{ poller.last_poll|localtime("%d.%m. %H:%M:%S") }}</dd>
+      <dt>Last error</dt><dd>{% if poller.last_error %}<span class="text-bad">{{ poller.last_error }}</span> ({{ poller.last_error_at|localtime("%d.%m. %H:%M") }}){% else %}–{% endif %}</dd>
+      {% if poller.fallback_since %}<dt>Data source</dt><dd><span class="text-bad">{{ poller.fallback_name }} (fallback)</span> since {{ poller.fallback_since|localtime("%d.%m. %H:%M") }}</dd>{% endif %}
+      <dt>Emails</dt><dd>{{ email_counts.get("pending", 0) }} queued, <a href="/admin/emails?status=failed">{{ email_counts.get("failed", 0) }} failed</a></dd>
+    </dl>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Recent events <a class="small" href="/admin/events">all events →</a></h2>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Time</th><th>Type</th><th>Service</th><th>Event</th></tr></thead>
+    <tbody>
+    {% for event in events %}
+      <tr class="level-{{ event.level }}">
+        <td class="nowrap">{{ event.ts|localtime("%d.%m. %H:%M") }}</td>
+        <td>{{ event.category }}</td>
+        <td>{% if event.service_id %}<a href="/admin/services/{{ event.service_id }}"><code>{{ event.serial }}</code></a>{% elif event.serial %}<code>{{ event.serial }}</code>{% endif %}</td>
+        <td>{{ event.message }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="muted">Nothing has happened yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

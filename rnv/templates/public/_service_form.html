@@ -1,0 +1,256 @@
+{# Shared by the public create/manage pages and the admin service page. Expects: values, errors, mode ("create" | "edit" | "admin"), channels. #}
+{% import "_macros.html" as m with context %}
+{% set e = errors %}
+{% if e.form %}<div class="flash flash-error">{{ e.form }}</div>{% endif %}
+
+<fieldset class="card">
+  <legend>{{ _("Route") }}</legend>
+  <div class="route-grid">
+    <div class="field station" data-station data-no-results="{{ _("No stations found") }}" data-failed="{{ _("Station search failed – please try again.") }}">
+      <label for="origin_name">{{ _("From") }}</label>
+      <input id="origin_name" name="origin_name" type="text" value="{{ values.origin_name }}" placeholder="{{ _("e.g. Roskilde St.") }}" autocomplete="off" spellcheck="false" required data-station-name>
+      <input type="hidden" name="origin_id" value="{{ values.origin_id }}" data-station-id>
+      <ul class="suggestions" role="listbox" hidden></ul>
+      {{ m.error(e, "origin") }}
+    </div>
+    <button type="button" class="swap" data-swap title="{{ _("Swap stations") }}" aria-label="{{ _("Swap stations") }}">⇄</button>
+    <div class="field station" data-station data-no-results="{{ _("No stations found") }}" data-failed="{{ _("Station search failed – please try again.") }}">
+      <label for="dest_name">{{ _("To") }}</label>
+      <input id="dest_name" name="dest_name" type="text" value="{{ values.dest_name }}" placeholder="{{ _("e.g. København H") }}" autocomplete="off" spellcheck="false" required data-station-name>
+      <input type="hidden" name="dest_id" value="{{ values.dest_id }}" data-station-id>
+      <ul class="suggestions" role="listbox" hidden></ul>
+      {{ m.error(e, "dest") }}
+    </div>
+  </div>
+  <div class="field">
+    <span class="label">{{ _("Connections") }}</span>
+    <label class="radio"><input type="radio" name="mode" value="direct" {% if values.mode != "changes" %}checked{% endif %}> {{ _("Direct trains only") }}</label>
+    <label class="radio"><input type="radio" name="mode" value="changes" {% if values.mode == "changes" %}checked{% endif %}> {{ _("Also connections with up to") }}
+      <select name="max_changes" aria-label="{{ _("Maximum number of changes") }}">
+        {% for n in (1, 2, 3) %}<option value="{{ n }}" {% if values.max_changes == n %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select> {{ _("change(s)") }}</label>
+    {{ m.error(e, "max_changes") }}
+  </div>
+  <details class="field" {% if e.products %}open{% endif %}>
+    <summary>{{ _("Train types") }}: {{ values.products|products_label(lang) }}</summary>
+    <div class="checks">
+      {% for bit, label in product_classes %}
+      <label class="check"><input type="checkbox" name="products" value="{{ bit }}" {% if (values.products // bit) % 2 == 1 %}checked{% endif %}> {{ _(label) }}</label>
+      {% endfor %}
+    </div>
+    {{ m.error(e, "products") }}
+  </details>
+  {% if route_map %}
+  <div class="route-map" data-route-map hidden
+       data-direct="{{ _("The route along the tracks.") }}"
+       data-typical="{{ _("A typical route along the tracks – Rejseplanen may suggest connections that run another way.") }}"
+       data-observed="{{ _("The connections Rejseplanen has suggested for this service, along the tracks.") }}"
+       data-straight="{{ _("No train route was found between these stations – shown as a straight line.") }}"
+       data-approx="{{ _("Dashed parts could not be matched to the tracks.") }}">
+    <div class="map-canvas" role="img" aria-label="{{ _("Map of the route") }}"></div>
+    <p class="hint" data-route-note aria-live="polite"></p>
+    <script type="application/json" data-route-config>{{ route_map|tojson }}</script>
+  </div>
+  {% endif %}
+</fieldset>
+
+<fieldset class="card">
+  <legend>{{ _("When") }}</legend>
+  <div class="field">
+    <span class="label">{{ _("Days") }}</span>
+    <div class="days">
+      {% for name in weekday_names %}
+      <label class="day"><input type="checkbox" name="days" value="{{ loop.index0 }}" {% if (values.days // (2 ** loop.index0)) % 2 == 1 %}checked{% endif %}><span>{{ _(name) }}</span></label>
+      {% endfor %}
+    </div>
+    {{ m.error(e, "days") }}
+  </div>
+  <div class="field">
+    <span class="label">{{ _("Departures between") }}</span>
+    <div class="inline">
+      <input type="time" name="window_start" value="{{ values.window_start }}" required aria-label="{{ _("Window start") }}">
+      <span>{{ _("and") }}</span>
+      <input type="time" name="window_end" value="{{ values.window_end }}" required aria-label="{{ _("Window end") }}">
+    </div>
+    <p class="hint">{{ _("Trains leaving the departure station in this time window are watched (up to {minutes} minutes).", minutes=settings.max_window_minutes) }} {{ _("A window may pass midnight (e.g. 23:30–00:30); it counts for the weekday it starts on.") }}</p>
+    {{ m.error(e, "window") }}
+  </div>
+  <div class="field">
+    <label class="check"><input type="checkbox" name="return_enabled" value="1" {% if values.return_enabled %}checked{% endif %} data-toggle="return-window"> {{ _("Also watch the return journey (destination → departure station)") }}</label>
+    <div class="inline indent" id="return-window">
+      <input type="time" name="return_start" value="{{ values.return_start }}" aria-label="{{ _("Return window start") }}">
+      <span>{{ _("and") }}</span>
+      <input type="time" name="return_end" value="{{ values.return_end }}" aria-label="{{ _("Return window end") }}">
+    </div>
+    {{ m.error(e, "return") }}
+  </div>
+  <div class="field">
+    <label for="lead_minutes">{{ _("Start checking") }}</label>
+    <div class="inline">
+      <input id="lead_minutes" type="number" class="num" name="lead_minutes" min="0" max="{{ settings.max_lead_minutes }}" value="{{ values.lead_minutes }}">
+      <span>{{ _("minutes before the time window") }}</span>
+    </div>
+    <p class="hint">{{ _("How early you want to hear about cancellations (up to {minutes} minutes).", minutes=settings.max_lead_minutes) }}</p>
+    {{ m.error(e, "lead_minutes") }}
+  </div>
+</fieldset>
+
+<fieldset class="card">
+  <legend>{{ _("Alerts") }}</legend>
+  <div class="field">
+    <label class="check"><input type="checkbox" name="notify_cancellations" value="1" {% if values.notify_cancellations %}checked{% endif %}> {{ _("Cancellations") }}</label>
+    <label class="check"><input type="checkbox" name="notify_delays" value="1" {% if values.notify_delays %}checked{% endif %} data-toggle="delay-updates"> {{ _("Delays of at least") }}
+      <input type="number" class="num" name="delay_threshold" min="{{ settings.min_delay_threshold }}" max="{{ settings.max_delay_threshold }}" value="{{ values.delay_threshold }}" aria-label="{{ _("Delay threshold in minutes") }}"> {{ _("minutes, measured at") }}
+      <select name="delay_basis" aria-label="{{ _("Where the delay is measured") }}">
+        {% for key, label in delay_bases %}<option value="{{ key }}" {% if values.delay_basis == key %}selected{% endif %}>{{ _(label)|lower }}</option>{% endfor %}
+      </select></label>
+    <div class="indent" id="delay-updates">
+      <label class="check">{{ _("After that, only tell me when the delay changes by at least") }}
+        <input type="number" class="num" name="delay_step" min="{{ settings.min_renotify_step_minutes }}" max="{{ settings.max_delay_step }}" value="{{ values.delay_step }}" aria-label="{{ _("Smallest change of a delay to be told about, in minutes") }}"> {{ _("minutes") }}</label>
+      <p class="hint">{{ _("This also applies to “back on schedule”, so a forecast that moves by a minute or two around your limit is not reported again and again.") }}</p>
+      <p class="hint">{{ _("Once the train has left your station, push messages about small delays arrive without a sound. A delay that keeps growing still rings.") }}</p>
+      {{ m.error(e, "delay_step") }}
+    </div>
+    <label class="check"><input type="checkbox" name="notify_recovery" value="1" {% if values.notify_recovery %}checked{% endif %}> {{ _("Tell me when a delayed or cancelled train is back on schedule") }}</label>
+    {{ m.error(e, "notify") }}{{ m.error(e, "delay_threshold") }}
+  </div>
+</fieldset>
+
+<fieldset class="card" id="notifications">
+  <legend>{{ _("How you are notified") }}</legend>
+  <div class="channel-list">
+    {% for ch in channels %}
+    <label class="radio channel-option"><input type="radio" name="channel" value="{{ ch }}" {% if values.channel == ch %}checked{% endif %} data-channel-choice>
+      <span><strong>{{ _(channel_names[ch]) }}</strong> <span class="muted">– {{ _(channel_hints[ch]) }}</span></span></label>
+    {% else %}
+    <p class="field-error">{{ _("No notification channel is available right now – please contact the administrator.") }}</p>
+    {% endfor %}
+  </div>
+  {{ m.error(e, "channel") }}
+
+  {% if "email" in channels %}
+  <div class="channel-fields" data-channel-fields="email">
+    <p class="hint">{{ _("Alerts are emailed to the address you enter below.") }}</p>
+  </div>
+  {% endif %}
+
+  {% if "webpush" in channels %}
+  <div class="channel-fields" data-channel-fields="webpush">
+    <p class="hint">{{ _("After saving, you turn on notifications with one tap – in this browser, and in others if you like. On an iPhone or iPad, first add this site to your home screen.") }}</p>
+  </div>
+  {% endif %}
+
+  {% if "ntfy" in channels %}
+  <div class="channel-fields" data-channel-fields="ntfy">
+    <p class="hint">{{ _("Install the free ntfy app (Android or iOS) and subscribe to the topic below. Anyone who knows the topic can read the messages, so keep it hard to guess.") }}</p>
+    {% if settings.ntfy_default_url and settings.ntfy_allow_custom_server %}
+    <div class="field">
+      <label class="radio"><input type="radio" name="ntfy_server" value="default" {% if values.ntfy_use_default %}checked{% endif %} data-ntfy-choice> {{ _("Use {server}", server=settings.ntfy_default_url) }}</label>
+      <label class="radio"><input type="radio" name="ntfy_server" value="custom" {% if not values.ntfy_use_default %}checked{% endif %} data-ntfy-choice> {{ _("Use my own ntfy server") }}</label>
+    </div>
+    {% endif %}
+    {% if settings.ntfy_allow_custom_server %}
+    <div class="field" data-ntfy-custom>
+      <label for="ntfy_url">{{ _("ntfy server address") }}</label>
+      <input id="ntfy_url" type="url" name="ntfy_url" value="{{ values.ntfy_url }}" placeholder="https://ntfy.example.com" spellcheck="false">
+      {{ m.error(e, "ntfy_url") }}
+    </div>
+    {% endif %}
+    <div class="field">
+      <label for="ntfy_topic">{{ _("Topic") }}</label>
+      <div class="inline">
+        <input id="ntfy_topic" type="text" class="topic-input" name="ntfy_topic" value="{{ values.ntfy_topic }}" maxlength="64" spellcheck="false" autocomplete="off">
+        <button type="button" class="button button-small" data-new-topic>{{ _("New random topic") }}</button>
+      </div>
+      {{ m.error(e, "ntfy_topic") }}
+    </div>
+    <div class="field">
+      <label for="ntfy_token">{{ _("Access token") }} <span class="muted">({{ _("optional") }})</span></label>
+      <input id="ntfy_token" type="text" name="ntfy_token" value="{{ values.ntfy_token }}" autocomplete="off" spellcheck="false"
+        placeholder="{% if ntfy_token_hint %}{{ _("Leave empty to keep the current token ({hint})", hint=ntfy_token_hint) }}{% else %}{{ _("Only for protected topics") }}{% endif %}">
+      {% if ntfy_token_hint %}<p class="hint">{{ _("A saved token is only sent to the server it was entered for – enter it again when you change the server.") }}</p>{% endif %}
+      {{ m.error(e, "ntfy_token") }}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if "telegram" in channels %}
+  <div class="channel-fields" data-channel-fields="telegram">
+    <p class="hint">{{ _("After saving you get a link that connects our Telegram bot to your Telegram account – one tap and you are done.") }}</p>
+  </div>
+  {% endif %}
+
+  {% if "pushover" in channels %}
+  <div class="channel-fields" data-channel-fields="pushover">
+    <div class="field">
+      <label for="pushover_user">{{ _("Pushover user key") }}</label>
+      <input id="pushover_user" type="text" name="pushover_user" value="{{ values.pushover_user }}" maxlength="40" autocomplete="off" spellcheck="false">
+      <p class="hint">{{ _("Shown at the top of the Pushover website when you are logged in.") }}</p>
+      {{ m.error(e, "pushover_user") }}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if "discord" in channels %}
+  <div class="channel-fields" data-channel-fields="discord">
+    <p class="hint">{{ _("In Discord, open the settings of a channel on your server → Integrations → Webhooks → New Webhook, and copy the webhook URL here.") }}</p>
+    <div class="field">
+      <label for="discord_webhook">{{ _("Webhook URL") }}</label>
+      <input id="discord_webhook" type="url" name="discord_webhook" value="{{ values.discord_webhook }}" maxlength="200" autocomplete="off" spellcheck="false"
+        placeholder="{% if discord_hint %}{{ _("Leave empty to keep the current webhook ({hint})", hint=discord_hint) }}{% else %}https://discord.com/api/webhooks/…{% endif %}">
+      {{ m.error(e, "discord_webhook") }}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if "gotify" in channels %}
+  <div class="channel-fields" data-channel-fields="gotify">
+    <p class="hint">{{ _("In Gotify, create an application and copy its token here.") }}</p>
+    {% if settings.gotify_default_url and settings.gotify_allow_custom_server %}
+    <div class="field">
+      <label class="radio"><input type="radio" name="gotify_server" value="default" {% if values.gotify_use_default %}checked{% endif %} data-gotify-choice> {{ _("Use this site's Gotify server") }}</label>
+      <label class="radio"><input type="radio" name="gotify_server" value="custom" {% if not values.gotify_use_default %}checked{% endif %} data-gotify-choice> {{ _("Use my own Gotify server") }}</label>
+    </div>
+    {% elif settings.gotify_default_url %}
+    <input type="hidden" name="gotify_server" value="default">
+    {% endif %}
+    {% if settings.gotify_allow_custom_server %}
+    <div class="field" data-gotify-custom>
+      <label for="gotify_url">{{ _("Gotify server address") }}</label>
+      <input id="gotify_url" type="url" name="gotify_url" value="{{ values.gotify_url }}" placeholder="https://gotify.example.com" spellcheck="false">
+    </div>
+    {% endif %}
+    {{ m.error(e, "gotify_url") }}
+    <div class="field">
+      <label for="gotify_token">{{ _("Application token") }}</label>
+      <input id="gotify_token" type="text" name="gotify_token" value="{{ values.gotify_token }}" autocomplete="off" spellcheck="false"
+        placeholder="{% if token_hint %}{{ _("Leave empty to keep the current token ({hint})", hint=token_hint) }}{% else %}{{ _("e.g. AbCdEf1234567") }}{% endif %}">
+      {% if token_hint and not e.gotify_token %}<p class="hint">{{ _("A saved token is only sent to the server it was entered for – enter it again when you change the server.") }}</p>{% endif %}
+      {{ m.error(e, "gotify_token") }}
+    </div>
+  </div>
+  {% endif %}
+</fieldset>
+
+<fieldset class="card">
+  <legend>{{ _("Contact") }}</legend>
+  <div class="field">
+    <label for="label">{{ _("Name of this service") }} <span class="muted">({{ _("optional") }})</span></label>
+    <input id="label" type="text" name="label" maxlength="60" value="{{ values.label }}" placeholder="{{ _("e.g. Morning commute") }}">
+  </div>
+  <div class="field">
+    <label for="email">{{ _("Email address") }}</label>
+    <input id="email" type="email" name="email" value="{{ values.email }}" required autocomplete="email">
+    <p class="hint">{{ _("For the serial number and important notices about this service. It is not shared with anybody.") }}</p>
+    {{ m.error(e, "email") }}
+  </div>
+  <div class="field">
+    <label for="lang-select">{{ _("Language of emails and notifications") }}</label>
+    <select id="lang-select" name="lang">
+      {% for code, name in form_languages %}<option value="{{ code }}" {% if values.lang == code %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  {% if mode == "create" %}
+  <p class="hint">{{ _("We store these details only to run the service.") }} <a href="/privacy">{{ _("Privacy policy") }}</a></p>
+  {% endif %}
+</fieldset>

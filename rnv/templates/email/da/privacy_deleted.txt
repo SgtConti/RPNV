@@ -1,0 +1,12 @@
+Subject: Dine data er slettet
+Hej,
+
+som ønsket har vi slettet de oplysninger, vi havde gemt om denne e-mailadresse: {{ counts.services }} tjeneste(r) og deres historik.
+{% if reply %}
+
+{{ reply }}
+{% endif %}
+
+En registrering af din anmodning gemmes som dokumentation og slettes automatisk efter {{ settings.privacy_request_retention_days }} dage.
+
+– {{ site_name }}

@@ -1,0 +1,17 @@
+Subject: New serial number for your train notification service
+Hello,
+
+{% if by_owner %}
+as requested, the serial number of your train notification service ({{ service.origin_name }} → {{ service.dest_name }}) has been replaced. Browsers that were still using the old one have lost access.
+{% else %}
+the administrator has replaced the serial number of your train notification service ({{ service.origin_name }} → {{ service.dest_name }}).
+{% endif %}
+
+Old serial number: {{ old_serial }} (no longer valid)
+New serial number: {{ service.serial }}
+{% if manage_url %}
+
+Manage your service: {{ manage_url }}
+{% endif %}
+
+– {{ site_name }}

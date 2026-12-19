@@ -1,0 +1,12 @@
+Subject: Dine togadvarsler kan ikke leveres ({{ service.origin_name }} → {{ service.dest_name }})
+Hej,
+
+RPNV kunne ikke levere beskederne fra din tjeneste {{ service.serial }} ({{ service.origin_name }} → {{ service.dest_name }}).
+
+Seneste fejl: {{ error }}
+
+Tjek venligst dine indstillinger for beskeder{% if manage_url %}: {{ manage_url }}{% else %}.{% endif %}
+
+Du får kun denne e-mail én gang, indtil leveringen virker igen.
+
+– {{ site_name }}

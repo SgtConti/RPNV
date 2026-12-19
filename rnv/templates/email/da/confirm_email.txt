@@ -1,0 +1,15 @@
+Subject: Bekræft din nye e-mailadresse ({{ service.origin_name }} → {{ service.dest_name }})
+Hej,
+
+bekræft venligst, at denne adresse skal modtage e-mails om togadvarslen {{ service.serial }} ({{ service.origin_name }} → {{ service.dest_name }}).
+
+{% if confirm_url %}
+{{ confirm_url }}
+
+{% endif %}
+Bekræftelseskode: {{ confirm_code }}
+(Du kan også indtaste koden på siden for tjenesten. Den gælder i {{ settings.unverified_expiry_hours }} timer.)
+
+Hvis du ikke har bedt om dette, kan du se bort fra e-mailen – intet bliver ændret.
+
+– {{ site_name }}

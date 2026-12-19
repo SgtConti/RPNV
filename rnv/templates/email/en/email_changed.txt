@@ -1,0 +1,8 @@
+Subject: The email address of your service {{ service.origin_name }} → {{ service.dest_name }} was changed
+Hello,
+
+the email address of your train notification service {{ service.serial }} ({{ service.origin_name }} → {{ service.dest_name }}) was changed to {{ new_email }}. Future emails go to the new address.
+
+If you did not make this change, somebody else may know your serial number. Please contact the site administrator{% if settings.contact_email %} ({{ settings.contact_email }}){% endif %}.
+
+– {{ site_name }}

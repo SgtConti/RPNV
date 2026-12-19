@@ -1,0 +1,8 @@
+Subject: Your data request
+Hello,
+
+your request {% if kind == "deletion" %}to delete your data{% else %}for a copy of your data{% endif %} has been handled.
+
+{{ reply }}
+
+– {{ site_name }}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Privacy policy") }} – {{ settings.short_name }}{% endblock %}
+{% block description %}{{ _("What RPNV stores about you, for how long, and how to get a copy of it or have it deleted.") }}{% endblock %}
+{% block content %}
+{% set controller = settings.privacy_controller or settings.site_name %}
+<article class="card prose">
+  {% include "public/privacy_" ~ lang ~ ".html" %}
+</article>
+<section class="card card-accent" id="your-data">
+  <h2>{{ _("Your data") }}</h2>
+  <p>{{ _("Request a copy of everything RPNV stores about your email address, or ask us to delete it. You confirm the request with a link we email to you.") }}</p>
+  <div class="button-row">
+    <a class="button button-primary" href="/privacy/request?type=access">{{ _("Request a copy of my data") }}</a>
+    <a class="button button-danger-outline" href="/privacy/request?type=deletion">{{ _("Request deletion of my data") }}</a>
+  </div>
+  <p class="muted small">{{ _("You can also delete a single service right away on its page, using the serial number.") }}</p>
+</section>
+{% endblock %}

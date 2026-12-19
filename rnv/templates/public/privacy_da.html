@@ -1,0 +1,64 @@
+<h1>Privatlivspolitik</h1>
+<p class="muted">Senest opdateret: {{ settings.privacy_updated }}</p>
+
+<h2>Dataansvarlig</h2>
+<p><strong>{{ controller }}</strong> er dataansvarlig for behandlingen af personoplysninger i denne tjeneste.</p>
+{% if settings.privacy_address %}<p class="pre-line">{{ settings.privacy_address }}</p>{% endif %}
+{% if settings.privacy_contact %}<p>Spørgsmål om databeskyttelse: <a href="mailto:{{ settings.privacy_contact }}">{{ settings.privacy_contact }}</a></p>{% endif %}
+
+<h2>Hvad RPNV gør</h2>
+<p>RPNV holder øje med de togforbindelser, du vælger, i Rejseplanens køreplansdata og giver dig besked, når et tog er aflyst eller forsinket.</p>
+
+<h2>Hvilke oplysninger vi behandler</h2>
+<ul>
+  <li><strong>E-mailadresse</strong> – til at sende dig serienummeret, bekræftelseskoder og vigtige meddelelser om din tjeneste og selve beskederne, hvis du vælger e-mail.</li>
+  <li><strong>Indstillinger</strong> – stationer, dage, tidspunkter, valg af beskeder, sprog og et valgfrit navn til tjenesten.</li>
+  <li><strong>Leveringsoplysninger</strong> for den kanal, du vælger: for meddelelser i browseren den adresse og de nøgler, som din browser opretter til dem, og browserens navn; et ntfy-emne (og adgangstoken), dit Telegram-chat-ID, din Pushover-brugernøgle eller adressen og app-tokenet til en Gotify-server.</li>
+  <li><strong>Historik</strong> – hvilke beskeder der er sendt og hvornår, og hvilke e-mails du har fået.</li>
+  <li><strong>Tekniske oplysninger</strong> – din IP-adresse behandles, når du bruger hjemmesiden. RPNV holder den kun kortvarigt i hukommelsen for at begrænse misbrug og gemmer den ikke. Mislykkede login i administrationen logges med IP-adresse.</li>
+  <li><strong>Henvendelser om databeskyttelse</strong> – din e-mailadresse, typen af henvendelse og hvordan den blev behandlet.</li>
+</ul>
+<p>RPNV bruger ingen sporing, statistikværktøjer eller reklamer, og dine oplysninger bliver aldrig solgt eller brugt til markedsføring.</p>
+
+<h2>Formål og retsgrundlag</h2>
+<ul>
+  <li>At levere den tjeneste, du har bedt om – databeskyttelsesforordningens art. 6, stk. 1, litra b.</li>
+  <li>Sikkerhed og beskyttelse mod misbrug (begrænsninger, logning) – legitim interesse, art. 6, stk. 1, litra f.</li>
+  <li>Behandling og dokumentation af henvendelser om databeskyttelse – retlig forpligtelse, art. 6, stk. 1, litra c.</li>
+</ul>
+
+<h2>Hvem modtager oplysninger</h2>
+<ul>
+  <li>{% if settings.privacy_hosting %}<span class="pre-line">{{ settings.privacy_hosting }}</span>{% else %}Udbyderen af serveren og vores e-mailudbyder behandler oplysninger på vores vegne.{% endif %}</li>
+  <li>Rejseplanen modtager kun stations-ID'er og tidspunkter – ingen personoplysninger.</li>
+  {% if settings.map_enabled %}<li>Kortbillederne til rutekortet hentes af denne server hos kortudbyderen og gemmes her – din browser kontakter ikke kortudbyderen, så den får ikke din IP-adresse at vide.</li>{% endif %}
+  <li>Den kanal, du vælger, modtager dine beskeder og det ID, der skal til for at levere dem: for meddelelser i browseren push-tjenesten fra din browsers producent (f.eks. Google, Mozilla, Apple eller Microsoft), som ikke kan læse dem, fordi de er krypteret; ellers ntfy ({{ settings.ntfy_default_url or "ntfy" }}), Telegram, Pushover eller den Gotify-server, du angiver. Disse tjenester kan behandle oplysninger uden for EU/EØS (fx i USA) efter deres egne privatlivspolitikker. Vælg e-mail eller din egen Gotify- eller ntfy-server, hvis du vil undgå det.</li>
+</ul>
+
+<h2>Hvor længe vi gemmer oplysninger</h2>
+<ul>
+  <li>Din tjeneste og dens indstillinger: indtil du sletter den, eller den slettes på grund af misbrug.</li>
+  <li>Ubekræftede tjenester: {{ settings.unverified_expiry_hours }} timer.</li>
+  <li>Historik over beskeder, hændelseslog og e-maillog: {{ settings.retention_days }} dage.</li>
+  <li>Henvendelser om databeskyttelse: {{ settings.privacy_request_retention_days }} dage efter, de er behandlet.</li>
+</ul>
+
+<h2>Cookies</h2>
+<p>RPNV bruger kun cookies, som er nødvendige for, at hjemmesiden virker – ingen sporingscookies:</p>
+<ul>
+  <li><code>rnv_session</code> – holder din tjeneste åben i denne browser (op til 30 dage).</li>
+  <li><code>rnv_csrf</code> / <code>__Host-rnv_csrf</code> – beskytter formularerne mod misbrug (30 dage).</li>
+  <li><code>rnv_lang</code> og <code>rnv_theme</code> – dit valg af sprog og farvetema; sættes kun, når du ændrer dem (1 år).</li>
+</ul>
+
+<h2>Dine rettigheder</h2>
+<p>Du har ret til indsigt, berigtigelse, sletning, begrænsning af behandlingen, dataportabilitet og til at gøre indsigelse (databeskyttelsesforordningens art. 15–21). Med serienummeret kan du til enhver tid selv ændre eller slette din tjeneste. Brug knapperne herunder til at bede om en kopi af alle oplysninger om dig eller om at få dem slettet – vi svarer inden for {{ settings.privacy_deadline_days }} dage.</p>
+<p>Du kan klage til Datatilsynet, Carl Jacobsens Vej 35, 2500 Valby, <a href="https://www.datatilsynet.dk" rel="noopener noreferrer">www.datatilsynet.dk</a>.</p>
+
+<h2>Automatiske afgørelser</h2>
+<p>RPNV træffer ingen automatiske afgørelser om dig og laver ingen profilering.</p>
+
+{% if settings.privacy_extra_da %}
+<h2>Yderligere oplysninger</h2>
+<p class="pre-line">{{ settings.privacy_extra_da }}</p>
+{% endif %}

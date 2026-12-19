@@ -1,0 +1,26 @@
+Subject: Your train notification service {{ service.origin_name }} → {{ service.dest_name }} was changed
+Hello,
+
+{% if by_admin %}
+an administrator changed your train notification service {{ service.serial }}.
+{% else %}
+your train notification service {{ service.serial }} was changed.
+{% endif %}
+
+Changed:        {{ changes|join(", ") }}
+Route:          {{ service.origin_name }} → {{ service.dest_name }}
+Days:           {{ service.days|days_label(lang) }}
+Departures:     {{ service.window_start }}–{{ service.window_end }}
+{% if service.return_enabled %}
+Return:         {{ service.return_start }}–{{ service.return_end }}
+{% endif %}
+{% if manage_url %}
+
+Manage your service: {{ manage_url }}
+{% endif %}
+{% if not by_admin %}
+
+If you did not make this change, somebody else may know your serial number. Please contact the site administrator{% if settings.contact_email %} ({{ settings.contact_email }}){% endif %}.
+{% endif %}
+
+– {{ site_name }}

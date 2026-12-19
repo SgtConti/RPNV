@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ svc.display_name }} – {{ settings.short_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ svc.display_name }}</h1>
+    <p class="muted">{{ _("Serial number") }} <code>{{ svc.serial }}</code></p>
+  </div>
+  {{ m.status_badge(svc.status, status_labels) }}
+</div>
+
+{% if svc.status == "unverified" or svc.pending_email %}
+<section class="card notice">
+  <h2>{{ _("Confirm your email address") }}</h2>
+  <p>{{ _("We sent a confirmation code to {email}.", email=svc.pending_email or svc.email) }}
+    {% if svc.status == "unverified" %}{{ _("Monitoring starts once it is confirmed.") }}{% else %}{{ _("The new address is used once it is confirmed.") }}{% endif %}</p>
+  <form method="post" action="/manage/confirm" class="inline-form">
+    {{ m.csrf() }}
+    <input type="text" name="code" class="code-input" placeholder="XXXXX-XXXXX" autocomplete="one-time-code" spellcheck="false" required aria-label="{{ _("Confirmation code") }}">
+    <button type="submit" class="button button-primary">{{ _("Confirm") }}</button>
+  </form>
+  <form method="post" action="/manage/resend" class="inline-form">
+    {{ m.csrf() }}<button type="submit" class="button button-link">{{ _("Send the code again") }}</button>
+  </form>
+</section>
+{% elif svc.status == "pending" %}
+<div class="flash flash-info">{{ _("Your service is waiting for approval by an administrator.") }}</div>
+{% elif svc.status in ("suspended", "cancelled") %}
+<div class="flash flash-error">{% if svc.status == "suspended" %}{{ _("This service was suspended by the administrator.") }}{% else %}{{ _("This service was cancelled by the administrator.") }}{% endif %}{% if svc.status_reason %} {{ _("Reason") }}: {{ svc.status_reason }}{% endif %}</div>
+{% endif %}
+
+{% if svc.channel == "telegram" and not svc.telegram_chat_id %}
+<section class="card notice">
+  <h2>{{ _("Connect Telegram") }}</h2>
+  {% if telegram_link %}
+  <p>{{ _("Open this link on the device where you use Telegram and press Start:") }}</p>
+  <p><a class="button button-primary" href="{{ telegram_link }}" target="_blank" rel="noopener noreferrer">{{ _("Connect Telegram") }}</a></p>
+  {% else %}
+  <p>{{ _("Your Telegram connect link has expired.") }}</p>
+  <form method="post" action="/manage/telegram">{{ m.csrf() }}<button type="submit" class="button button-primary">{{ _("Create a new link") }}</button></form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if svc.channel == "webpush" and svc.status not in ("suspended", "cancelled") %}
+<section class="card{% if not browsers %} notice{% endif %}" id="browsers">
+  {% include "public/_webpush.html" %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>{{ _("Overview") }}</h2>
+  <dl class="facts">
+    <dt>{{ _("Route") }}</dt>
+    <dd>{{ svc.origin_name }} → {{ svc.dest_name }} ·
+      {% if svc.mode == "changes" %}{{ _("up to {count} change(s)", count=svc.max_changes) }}{% else %}{{ _("direct trains") }}{% endif %}
+      · {{ svc.products|products_label(lang) }}</dd>
+    <dt>{{ _("Days") }}</dt><dd>{{ svc.days|days_label(lang) }}</dd>
+    <dt>{{ _("Departures") }}</dt>
+    <dd>{{ svc.window_start }}–{{ svc.window_end }}{% if svc.return_enabled %}, {{ _("return") }} {{ svc.return_start }}–{{ svc.return_end }}{% endif %}
+      · {{ _("checks start {minutes} min before", minutes=svc.lead_minutes) }}</dd>
+    <dt>{{ _("Alerts") }}</dt>
+    <dd>{% set alerts = [] %}{% if svc.notify_cancellations %}{% set _x = alerts.append(_("cancellations")) %}{% endif %}{% if svc.notify_delays %}{% set _x = alerts.append(_("delays of {minutes}+ min", minutes=svc.delay_threshold)) %}{% set _x = alerts.append(_("updates on changes of {minutes}+ min", minutes=svc.delay_step)) %}{% endif %}{% if svc.notify_recovery %}{% set _x = alerts.append(_("back on schedule")) %}{% endif %}{{ alerts|join(", ") }}</dd>
+    <dt>{{ _("Notified via") }}</dt>
+    <dd>{{ _(channel_names.get(svc.channel, svc.channel)) }}
+      {% if svc.channel == "ntfy" %}· {{ _("topic") }} <code>{{ svc.ntfy_topic }}</code>{% if svc.ntfy_use_default %} {{ _("on") }} {{ settings.ntfy_default_url }}{% endif %}
+      {% elif svc.channel == "telegram" %}· {% if svc.telegram_chat_id %}{{ _("connected") }}{% else %}{{ _("not connected yet") }}{% endif %}
+      {% elif svc.channel == "webpush" and not browsers %}· {{ _("not connected yet") }}
+      {% elif svc.channel == "email" %}· {{ svc.email }}{% endif %}</dd>
+    {% if svc.status == "paused" %}
+    <dt>{{ _("Paused") }}</dt>
+    <dd>{% if svc.resume_on %}{{ _("until {day} {date} – alerts start again that day", day=_(svc.resume_on.strftime("%a")), date=svc.resume_on.strftime("%d.%m.%Y")) }}{% else %}{{ _("until you resume it") }}{% endif %}</dd>
+    {% endif %}
+    <dt>{{ _("Notifications") }}</dt>
+    <dd>{{ _("{count} sent", count=svc.notifications_sent) }}{% if svc.last_notification_at %}, {{ _("last") }} {{ svc.last_notification_at|localtime }}{% endif %}</dd>
+  </dl>
+  {% if svc.delivery_fail_count %}
+  <div class="flash flash-error">{{ _("The last {count} notification(s) could not be delivered:", count=svc.delivery_fail_count) }} {{ svc.delivery_last_error }}</div>
+  {% endif %}
+  <div class="button-row">
+    {% if svc.status in ("active", "paused", "pending") %}
+    <form method="post" action="/manage/test">{{ m.csrf() }}<button type="submit" class="button">{{ _("Send test notification") }}</button></form>
+    {% endif %}
+    {% if svc.status == "active" %}
+    <form method="post" action="/manage/pause">{{ m.csrf() }}<button type="submit" class="button">{{ _("Pause") }}</button></form>
+    {% elif svc.status == "paused" %}
+    <form method="post" action="/manage/resume">{{ m.csrf() }}<button type="submit" class="button button-primary">{{ _("Resume") }}</button></form>
+    {% endif %}
+    <form method="post" action="/manage/forget">{{ m.csrf() }}<button type="submit" class="button button-link">{{ _("Forget on this device") }}</button></form>
+  </div>
+  {% if svc.status == "active" %}
+  <form method="post" action="/manage/pause" class="inline-form pause-form">
+    {{ m.csrf() }}
+    <label for="resume_on">{{ _("On holiday? Pause until") }}</label>
+    <input type="date" id="resume_on" name="resume_on" min="{{ tomorrow.isoformat() }}" max="{{ max_pause.isoformat() }}" required>
+    <button type="submit" class="button">{{ _("Pause") }}</button>
+    <span class="hint">{{ _("Alerts start again on that day by themselves.") }}</span>
+  </form>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ _("Live status") }}</h2>
+  {% for w in watches %}
+  <h3>{{ w.watch.route }}</h3>
+  {% if w.window %}
+  <p class="muted small">
+    {% if w.window[0] <= now <= w.window[1] %}{{ _("Current window") }}{% else %}{{ _("Next window") }}{% endif %}: {{ _(w.window[0].strftime("%a")) }} {{ w.window[0].strftime("%d.%m.") }} {{ w.window[0]|hhmm }}–{{ w.window[1]|hhmm }}
+    · {{ _("checks from {time}", time=w.checks_from|hhmm) }}{% if w.fetched_at %} · {{ _("updated {time}", time=w.fetched_at|localtime("%H:%M")) }}{% endif %}
+  </p>
+  {% endif %}
+  {% if w.fetched_at %}{{ m.journey_table(w.rows) }}{% else %}
+  <p class="muted">{{ _("No live data right now. Trains are checked from shortly before your time window.") }}</p>
+  {% endif %}
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>{{ _("Recent notifications") }}</h2>
+  {% if notifications %}
+  <ul class="plain-list">
+    {% for event in notifications %}<li><span class="muted small">{{ event.ts|localtime }}</span> {{ event.message }}</li>{% endfor %}
+  </ul>
+  {% else %}<p class="muted">{{ _("No notifications yet.") }}</p>{% endif %}
+</section>
+
+{% if svc.status not in ("suspended", "cancelled") %}
+<h2 id="edit" class="section-title">{{ _("Change settings") }}</h2>
+<form method="post" action="/manage" class="service-form">
+  {{ m.csrf() }}
+  {% set mode = "edit" %}
+  {% include "public/_service_form.html" %}
+  <div class="actions"><button type="submit" class="button button-primary">{{ _("Save changes") }}</button></div>
+</form>
+{% endif %}
+
+{% if svc.status in ("active", "paused", "pending") %}
+<section class="card" id="serial">
+  <h2>{{ _("Serial number") }}</h2>
+  <p>{{ _("If somebody else may know your serial number, replace it. The old one stops working at once, in every browser, and we email you the new one.") }}</p>
+  <form method="post" action="/manage/serial">{{ m.csrf() }}<button type="submit" class="button">{{ _("Replace serial number") }}</button></form>
+</section>
+{% endif %}
+
+<section class="card danger" id="delete">
+  <h2>{{ _("Delete service") }}</h2>
+  <p>{{ _("Stops all notifications and deletes your data. This cannot be undone.") }}</p>
+  <form method="post" action="/manage/delete" class="inline-form">
+    {{ m.csrf() }}
+    <label class="check"><input type="checkbox" name="confirm" value="1" required> {{ _("Yes, delete this service") }}</label>
+    <button type="submit" class="button button-danger">{{ _("Delete") }}</button>
+  </form>
+</section>
+{% endblock %}

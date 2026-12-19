@@ -1,0 +1,48 @@
+services:
+  rnv:
+    build: .
+    image: rnv:latest
+    container_name: rnv
+    restart: unless-stopped
+    ports:
+      # Only reachable from this computer – put a reverse proxy with HTTPS in front (see the README).
+      # Set RNV_BIND=0.0.0.0 in .env to reach RNV directly from other computers (plain HTTP).
+      - "${RNV_BIND:-127.0.0.1}:8000:8000"
+    environment:
+      TZ: Europe/Copenhagen
+      # Admin password for the very first start (at least 12 characters). Leave empty to have a
+      # random one generated – it is printed in `docker compose logs rnv`.
+      RNV_ADMIN_PASSWORD: ${RNV_ADMIN_PASSWORD:-}
+      # Behind a reverse proxy: the proxy's IP address or network, e.g. 172.18.0.0/16, so client
+      # IPs and HTTPS are taken from its X-Forwarded-* headers. Avoid "*" (see the README).
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+      # Optional values for the first start. Afterwards everything is changed in the
+      # admin panel (Admin → Settings); these variables are then ignored.
+      RNV_API_ACCESS_ID: ${RNV_API_ACCESS_ID:-}
+      RNV_PUBLIC_BASE_URL: ${RNV_PUBLIC_BASE_URL:-}
+    volumes:
+      - rnv-data:/data
+    # Hardening: nothing but /data (and a small /tmp) is writable, no Linux capabilities, bounded resources.
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 256
+
+  # Optional: a Gotify server next to RNV. Set "Default Gotify server" in the admin panel to
+  # http://gotify:80 so users only need an application token.
+  # gotify:
+  #   image: gotify/server:2.6.3
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8080:80"
+  #   volumes:
+  #     - gotify-data:/app/data
+
+volumes:
+  rnv-data:
+  # gotify-data:

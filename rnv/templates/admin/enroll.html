@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Set up two-factor authentication – {{ settings.site_name }}{% endblock %}
+{% block brand_href %}/admin/login{% endblock %}
+{% block brand %}RPNV admin{% endblock %}
+{% block nav %}{% endblock %}
+{% block language_switcher %}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Set up two-factor authentication</h1>
+  <p>The admin area requires a code from an authenticator app (e.g. Aegis, 2FAS, Google Authenticator, 1Password) in addition to the password.</p>
+  <ol class="steps">
+    <li>Scan this QR code with your authenticator app:
+      <div class="qr"><img src="{{ qr }}" alt="QR code for the authenticator app" width="220" height="220"></div>
+      <p class="small">Or enter this key manually: <code class="secret">{{ secret }}</code></p>
+    </li>
+    <li>Enter the 6-digit code the app shows:
+      <form method="post" action="/admin/enroll" class="inline-form">
+        {{ m.csrf() }}
+        <input type="text" name="code" class="code-input" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" required aria-label="Code" autofocus>
+        <button type="submit" class="button button-primary">Activate</button>
+      </form>
+    </li>
+  </ol>
+  <p class="muted small">Lost your authenticator later? Run <code>python -m rnv reset-admin</code> inside the container.</p>
+</section>
+{% endblock %}

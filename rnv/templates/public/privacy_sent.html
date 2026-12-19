@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Check your email") }} – {{ settings.short_name }}{% endblock %}
+{% block content %}
+<section class="card narrow card-accent">
+  <h1>{{ _("Check your email") }}</h1>
+  <p>{{ _("We have sent a confirmation link to {email}. Your request is processed once you confirm it. The link is valid for 48 hours.", email=email) }}</p>
+  <p><a class="button" href="/privacy">{{ _("Back to the privacy policy") }}</a></p>
+</section>
+{% endblock %}

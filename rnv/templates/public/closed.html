@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Registration is closed") }} – {{ settings.short_name }}{% endblock %}
+{% block content %}
+<section class="card narrow center">
+  <h1>{{ _("Registration is closed") }}</h1>
+  <p>{{ _("New services cannot be created at the moment. Existing services keep working and can still be managed.") }}</p>
+  <p><a class="button" href="/#manage">{{ _("Manage my service") }}</a></p>
+</section>
+{% endblock %}

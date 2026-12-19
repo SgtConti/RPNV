@@ -1,0 +1,58 @@
+{
+  "Trip": [
+    {
+      "LegList": {"Leg": [
+        {
+          "Origin": {"name": "Roskilde St.", "type": "ST", "extId": "8600617", "time": "07:10:00", "date": "2026-11-02", "track": "3", "rtTime": "07:16:00", "rtDate": "2026-11-02", "rtTrack": "3"},
+          "Destination": {"name": "Høje Taastrup St.", "type": "ST", "extId": "8600030", "time": "07:20:00", "date": "2026-11-02", "rtTime": "07:26:00", "rtDate": "2026-11-02"},
+          "Product": [{"name": "Re 4521", "catOutL": "Re", "cls": "4"}],
+          "idx": 0, "name": "Re 4521", "type": "JNY", "direction": "Østerport St.",
+          "Messages": {"Message": {"id": "HIM9", "act": true, "head": "Sporarbejde", "lead": "Sporarbejde mellem Roskilde og Høje Taastrup.", "priority": 30}}
+        },
+        {
+          "Origin": {"name": "Høje Taastrup St.", "type": "ST", "extId": "8600030", "time": "07:20:00", "date": "2026-11-02"},
+          "Destination": {"name": "Høje Taastrup St.", "type": "ST", "extId": "8600030", "time": "07:25:00", "date": "2026-11-02"},
+          "idx": 1, "name": "", "type": "TRSF"
+        },
+        {
+          "Origin": {"name": "Høje Taastrup St.", "type": "ST", "extId": "8600030", "time": "07:28:00", "date": "2026-11-02", "track": "8"},
+          "Destination": {"name": "Ballerup St.", "type": "ST", "extId": "8600710", "time": "07:44:00", "date": "2026-11-02", "rtTime": "07:44:00", "rtDate": "2026-11-02"},
+          "Product": {"name": "S-Tog C", "catOutL": "S-Tog", "cls": "16"},
+          "idx": 2, "name": "S-Tog C", "type": "JNY", "direction": "Klampenborg St."
+        }
+      ]},
+      "idx": 0, "tripId": "C-0", "duration": "PT34M", "transferCount": 1
+    },
+    {
+      "LegList": {"Leg": {
+        "Origin": {"name": "Roskilde St.", "extId": "8600617", "time": "07:40:00", "date": "2026-11-02"},
+        "Destination": {"name": "Ballerup St.", "extId": "8600710", "time": "08:20:00", "date": "2026-11-02"},
+        "Product": {"name": "Re 4527", "catOutL": "Re", "cls": "4"},
+        "name": "Re 4527", "type": "JNY", "cancelled": true
+      }},
+      "idx": 1
+    },
+    {
+      "LegList": {"Leg": [
+        {"Origin": {"name": "Roskilde St.", "extId": "8600617", "time": "08:10:00", "date": "2026-11-02"},
+         "Destination": {"name": "Høje Taastrup St.", "extId": "8600030", "time": "08:20:00", "date": "2026-11-02"},
+         "name": "Re 4529", "type": "JNY"},
+        {"Origin": {"name": "Høje Taastrup St.", "extId": "8600030", "time": "08:24:00", "date": "2026-11-02"},
+         "Destination": {"name": "Ballerup St.", "extId": "8600710", "time": "08:40:00", "date": "2026-11-02"},
+         "name": "S-Tog C", "type": "JNY", "reachable": false}
+      ]},
+      "valid": false, "idx": 2
+    },
+    {
+      "LegList": {"Leg": [
+        {"Origin": {"name": "Roskilde St.", "extId": "8600617", "time": "08:15:00", "date": "2026-11-02"},
+         "Destination": {"name": "Ballerup St.", "extId": "8600710", "time": "08:50:00", "date": "2026-11-02"},
+         "name": "Bus 600S", "type": "JNY"}
+      ]},
+      "alternative": true, "idx": 3
+    }
+  ],
+  "scrB": "3|OB|MTµ14µ...",
+  "scrF": "3|OF|MTµ14µ...",
+  "serverVersion": "2.53.0"
+}

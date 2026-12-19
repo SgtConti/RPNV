@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Two-factor authentication – {{ settings.site_name }}{% endblock %}
+{% block brand_href %}/admin/login{% endblock %}
+{% block brand %}RPNV admin{% endblock %}
+{% block nav %}{% endblock %}
+{% block language_switcher %}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Authenticator code</h1>
+  <p>Enter the 6-digit code from your authenticator app.</p>
+  <form method="post" action="/admin/totp">
+    {{ m.csrf() }}
+    <div class="field">
+      <label for="code">Code</label>
+      <input id="code" type="text" name="code" class="code-input" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" required autofocus>
+    </div>
+    <button type="submit" class="button button-primary">Log in</button>
+  </form>
+  <p class="small"><a href="/admin/login">Start over</a></p>
+</section>
+{% endblock %}

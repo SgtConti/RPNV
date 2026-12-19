@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} – {{ settings.short_name }}{% endblock %}
+{% block content %}
+<section class="card narrow center">
+  <p class="error-code">{{ status }}</p>
+  <h1>{{ title }}</h1>
+  {% if detail %}<p>{{ detail }}</p>{% endif %}
+  <p><a class="button" href="/">{{ _("Go to the front page") }}</a></p>
+</section>
+{% endblock %}

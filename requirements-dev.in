@@ -1,0 +1,4 @@
+# Test dependencies on top of requirements.in. requirements-dev.txt is generated from this list:
+#   uv pip compile requirements-dev.in -c requirements.txt --universal --python-version 3.11 --generate-hashes -o requirements-dev.txt
+-r requirements.in
+pytest==9.2.0

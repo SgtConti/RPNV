@@ -1,0 +1,15 @@
+Subject: Confirm your new email address ({{ service.origin_name }} → {{ service.dest_name }})
+Hello,
+
+please confirm that this address should receive the emails about the train notification service {{ service.serial }} ({{ service.origin_name }} → {{ service.dest_name }}).
+
+{% if confirm_url %}
+{{ confirm_url }}
+
+{% endif %}
+Confirmation code: {{ confirm_code }}
+(You can also enter the code on the service page. It is valid for {{ settings.unverified_expiry_hours }} hours.)
+
+If you did not ask for this, ignore this email – nothing will change.
+
+– {{ site_name }}

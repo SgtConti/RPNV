@@ -1,0 +1,8 @@
+Subject: E-mailadressen for din tjeneste {{ service.origin_name }} → {{ service.dest_name }} er ændret
+Hej,
+
+e-mailadressen for din togadvarsel {{ service.serial }} ({{ service.origin_name }} → {{ service.dest_name }}) er ændret til {{ new_email }}. Fremtidige e-mails sendes til den nye adresse.
+
+Hvis du ikke selv har ændret den, kender en anden måske dit serienummer. Kontakt venligst administratoren{% if settings.contact_email %} ({{ settings.contact_email }}){% endif %}.
+
+– {{ site_name }}

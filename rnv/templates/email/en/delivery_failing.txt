@@ -1,0 +1,12 @@
+Subject: Your train alerts cannot be delivered ({{ service.origin_name }} → {{ service.dest_name }})
+Hello,
+
+RPNV could not deliver the alerts of your service {{ service.serial }} ({{ service.origin_name }} → {{ service.dest_name }}).
+
+Last error: {{ error }}
+
+Please check your notification settings{% if manage_url %}: {{ manage_url }}{% else %}.{% endif %}
+
+You get this email only once, until delivery works again.
+
+– {{ site_name }}

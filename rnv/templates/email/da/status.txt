@@ -1,0 +1,19 @@
+{% set outcome = {"activated": "er nu aktiv", "suspended": "er blevet suspenderet", "cancelled": "er blevet annulleret", "deleted": "er blevet slettet"}.get(action, action) %}
+Subject: Din togadvarsel {{ route }} {{ outcome }}
+Hej,
+
+din togadvarsel {{ serial }} ({{ route }}) {{ outcome }}{% if by_admin and action != "activated" %} af administratoren{% endif %}.
+{% if reason %}
+
+Besked fra administratoren: {{ reason }}
+{% endif %}
+{% if action == "activated" %}
+
+Du får nu besked om aflysninger og forsinkelser.{% if manage_url %} Administrér tjenesten her: {{ manage_url }}{% endif %}
+
+{% elif action == "deleted" and not by_admin %}
+
+Hvis du ikke selv har slettet den, kendte en anden dit serienummer. Du kan til enhver tid oprette en ny tjeneste.
+{% endif %}
+
+– {{ site_name }}

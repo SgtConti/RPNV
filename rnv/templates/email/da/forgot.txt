@@ -1,0 +1,17 @@
+Subject: Dine togadvarsler
+Hej,
+
+disse togadvarsler er registreret med denne e-mailadresse:
+
+{% for svc in services %}
+* {{ svc.serial }} – {{ svc.origin_name }} → {{ svc.dest_name }}, {{ svc.days|days_label(lang) }} {{ svc.window_start }}–{{ svc.window_end }} ({{ _(status_labels.get(svc.status, svc.status)) }})
+{% if links[svc.serial] %}
+  {{ links[svc.serial] }}
+{% endif %}
+{% endfor %}
+
+Pas godt på serienumrene – alle, der kender et af dem, kan se, ændre eller slette den pågældende tjeneste.
+
+Hvis du ikke har bedt om denne e-mail, kan du se bort fra den.
+
+– {{ site_name }}

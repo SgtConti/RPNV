@@ -1,0 +1,15 @@
+Subject: Bekræft din henvendelse om dine data
+Hej,
+
+vi har modtaget en anmodning om {% if kind == "deletion" %}at slette alle oplysninger om denne e-mailadresse{% else %}en kopi af alle oplysninger om denne e-mailadresse{% endif %}. Bekræft venligst, at anmodningen kommer fra dig:
+
+{% if verify_url %}
+{{ verify_url }}
+
+{% else %}
+Bekræftelseskode: {{ code }}
+
+{% endif %}
+Linket gælder i {{ hours }} timer. Hvis du ikke har sendt anmodningen, kan du se bort fra denne e-mail – der sker ingenting.
+
+– {{ site_name }}

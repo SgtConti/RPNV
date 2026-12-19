@@ -1,0 +1,108 @@
+{% extends "admin/_layout.html" %}
+{% set active_nav = "settings" %}
+{% block title %}Settings – RPNV admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Settings</h1></div>
+<nav class="tabs">
+  {% for section in sections %}<a href="#{{ section.key }}">{{ section.title }}</a>{% endfor %}
+  <a href="#environment">Environment</a>
+</nav>
+
+{% for section in sections %}
+<section class="card settings-section" id="{{ section.key }}">
+  <h2>{{ section.title }}</h2>
+  <p class="muted small">{{ section.description }}</p>
+  <form method="post" action="/admin/settings">
+    {{ m.csrf() }}
+    <input type="hidden" name="section" value="{{ section.key }}">
+    {% for d in section.defs %}{% set value = values.get(d.key) %}
+    <div class="field {% if errors.get(d.key) %}has-error{% endif %}">
+      {% if d.kind == "bool" %}
+        <label class="check"><input type="checkbox" name="{{ d.key }}" value="1" {% if value %}checked{% endif %}> {{ d.label }}</label>
+      {% else %}
+        <label for="s-{{ d.key }}">{{ d.label }}</label>
+        {% if d.kind == "text" %}
+          <textarea id="s-{{ d.key }}" name="{{ d.key }}" rows="{{ 4 if d.section == 'templates' else 3 }}">{{ value }}</textarea>
+        {% elif d.kind == "choice" %}
+          <select id="s-{{ d.key }}" name="{{ d.key }}">{% for key, label in d.choices %}<option value="{{ key }}" {% if value == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        {% elif d.kind == "secret" %}
+          <div class="inline">
+            <input id="s-{{ d.key }}" type="password" name="{{ d.key }}" value="" autocomplete="new-password" placeholder="{% if value %}•••••••• (set – leave empty to keep){% else %}not set{% endif %}">
+            {% if value %}<label class="check small"><input type="checkbox" name="{{ d.key }}__clear" value="1"> clear</label>{% endif %}
+          </div>
+        {% elif d.kind == "int" %}
+          <input id="s-{{ d.key }}" type="number" class="num-wide" name="{{ d.key }}" value="{{ value }}" {% if d.min is not none %}min="{{ d.min }}"{% endif %} {% if d.max is not none %}max="{{ d.max }}"{% endif %} required>
+        {% else %}
+          <input id="s-{{ d.key }}" type="{{ 'url' if d.kind == 'url' else ('email' if d.kind == 'email' else 'text') }}" name="{{ d.key }}" value="{{ value }}" {% if d.required %}required{% endif %}>
+        {% endif %}
+      {% endif %}
+      {% if d.help %}<p class="hint">{{ d.help }}</p>{% endif %}
+      {% if errors.get(d.key) %}<p class="field-error">{{ errors[d.key] }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="button button-primary">Save {{ section.title|lower }}</button>
+  </form>
+
+  {% if section.key == "api" %}
+  <form method="post" action="/admin/settings/test-api" class="test-form">
+    {{ m.csrf() }}
+    <button type="submit" class="button">Test the API connection</button>
+    <span class="muted small">Searches for “København” (uses one API call).</span>
+  </form>
+  <div class="test-form">
+    <p class="small">Station list:
+      {% if station_list.stations %}<strong>{{ station_list.stations }} stations</strong>{% if station_list.updated %}, imported {{ station_list.updated|fromiso|localtime }}{% endif %}{% if station_list.checked %}, last checked {{ station_list.checked|fromiso|localtime }}{% endif %}.
+      {% else %}<strong>not imported yet</strong> – station search uses the API.{% endif %}
+      {% if station_list.error %}<span class="text-bad">Last attempt failed: {{ station_list.error }}</span>{% endif %}</p>
+    <form method="post" action="/admin/settings/update-stations" class="inline-form">
+      {{ m.csrf() }}<button type="submit" class="button">Update the station list now</button>
+    </form>
+  </div>
+  {% elif section.key == "map" %}
+  <div class="test-form">
+    <p class="small">Rail network:
+      {% if station_list.network %}<strong>{{ station_list.network }} train patterns</strong> with track shapes, from the station list's timetable.
+      {% else %}<strong>not imported</strong> – the map is hidden until the station list has been imported from a timetable with track shapes (<code>shapes.txt</code>).{% endif %}
+      {% if station_list.network_error %}<span class="text-bad">Reading the network failed: {{ station_list.network_error }}</span>{% endif %}
+      Tile cache: {{ tile_cache[0] }} tiles, {{ (tile_cache[1] / 1048576)|round(1) }} MB.</p>
+    <form method="post" action="/admin/settings/clear-tiles" class="inline-form">
+      {{ m.csrf() }}<button type="submit" class="button">Clear the tile cache</button>
+    </form>
+  </div>
+  {% elif section.key == "smtp" %}
+  <form method="post" action="/admin/settings/test-email" class="test-form inline-form">
+    {{ m.csrf() }}
+    <input type="email" name="to" placeholder="{{ values.admin_email or 'recipient@example.com' }}" aria-label="Recipient">
+    <button type="submit" class="button">Send test email</button>
+  </form>
+  {% elif section.key == "channels" %}
+  <div class="test-form">
+    <p class="small">Offered on the public site right now: <strong>{{ available_channels|join(", ") or "none" }}</strong>.
+      {% if telegram_error %}<span class="text-bad">Telegram: {{ telegram_error }}</span>{% endif %}</p>
+    <form method="post" action="/admin/settings/test-channel" class="inline-form">
+      {{ m.csrf() }}
+      <select name="channel" aria-label="Channel">{% for key in ("email", "ntfy", "pushover", "discord", "gotify", "telegram") %}<option value="{{ key }}">{{ key }}</option>{% endfor %}</select>
+      <input type="text" name="recipient" placeholder="address / topic / user key / token / chat ID" aria-label="Recipient" required autocomplete="off">
+      <input type="url" name="server" placeholder="server (empty = default)" aria-label="Server">
+      <button type="submit" class="button">Send test message</button>
+    </form>
+    <form method="post" action="/admin/settings/test-telegram" class="inline-form">
+      {{ m.csrf() }}<button type="submit" class="button">Check Telegram bot</button>
+    </form>
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+
+<section class="card" id="environment">
+  <h2>Environment</h2>
+  <p class="muted small">Set when the container starts (see <code>docker-compose.yml</code>); changes need a restart.</p>
+  <dl class="facts">
+    <dt>Data directory</dt><dd><code>{{ boot.data_dir }}</code></dd>
+    <dt>Listen address</dt><dd><code>{{ boot.host }}:{{ boot.port }}</code></dd>
+    <dt>Trusted proxies</dt><dd><code>{{ boot.forwarded_allow_ips }}</code> (<code>FORWARDED_ALLOW_IPS</code>)</dd>
+    <dt>Access log</dt><dd>{{ "on" if boot.access_log else "off" }} (<code>RNV_ACCESS_LOG</code>)</dd>
+    <dt>Log level</dt><dd>{{ boot.log_level }} (<code>RNV_LOG_LEVEL</code>)</dd>
+  </dl>
+</section>
+{% endblock %}

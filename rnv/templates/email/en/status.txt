@@ -1,0 +1,19 @@
+{% set outcome = {"activated": "is now active", "suspended": "was suspended", "cancelled": "was cancelled", "deleted": "was deleted"}.get(action, action) %}
+Subject: Your train notification service {{ route }} {{ outcome }}
+Hello,
+
+your train notification service {{ serial }} ({{ route }}) {{ outcome }}{% if by_admin and action != "activated" %} by the administrator{% endif %}.
+{% if reason %}
+
+Message from the administrator: {{ reason }}
+{% endif %}
+{% if action == "activated" %}
+
+You will now be notified about cancellations and delays.{% if manage_url %} Manage the service here: {{ manage_url }}{% endif %}
+
+{% elif action == "deleted" and not by_admin %}
+
+If you did not delete it yourself, somebody else knew your serial number. You can create a new service at any time.
+{% endif %}
+
+– {{ site_name }}

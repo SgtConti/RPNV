@@ -1,0 +1,15 @@
+Subject: Confirm your data request
+Hello,
+
+we received a request {% if kind == "deletion" %}to delete all data about this email address{% else %}for a copy of all data about this email address{% endif %}. Please confirm that the request comes from you:
+
+{% if verify_url %}
+{{ verify_url }}
+
+{% else %}
+Confirmation code: {{ code }}
+
+{% endif %}
+The link is valid for {{ hours }} hours. If you did not make the request, ignore this email – nothing will happen.
+
+– {{ site_name }}

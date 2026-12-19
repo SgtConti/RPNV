@@ -1,0 +1,44 @@
+Subject: Din togadvarsel {{ service.origin_name }} → {{ service.dest_name }}
+Hej,
+
+her er oplysningerne om din togadvarsel.
+
+Serienummer:    {{ service.serial }}
+Strækning:      {{ service.origin_name }} → {{ service.dest_name }}
+Dage:           {{ service.days|days_label(lang) }}
+Afgange:        {{ service.window_start }}–{{ service.window_end }}
+{% if service.return_enabled %}
+Retur:          {{ service.return_start }}–{{ service.return_end }}
+{% endif %}
+Besked via:     {{ _(service.channel|channel_label) }}
+
+{% if confirm_code %}
+Bekræft venligst din e-mailadresse, så overvågningen kan starte:
+{% if confirm_url %}
+{{ confirm_url }}
+
+{% endif %}
+Bekræftelseskode: {{ confirm_code }}
+(Du kan også indtaste koden på siden for din tjeneste. Den gælder i {{ settings.unverified_expiry_hours }} timer.)
+
+{% elif needs_approval %}
+En administrator gennemgår tjenesten og aktiverer den snart.
+
+{% endif %}
+{% if service.channel == "telegram" %}
+For at få beskederne i Telegram skal du åbne siden for din tjeneste og trykke på "Forbind Telegram".
+
+{% elif service.channel == "ntfy" %}
+For at få beskederne skal du abonnere på emnet "{{ service.ntfy_topic }}" i ntfy-appen.
+
+{% endif %}
+Pas godt på serienummeret – alle, der kender det, kan se, ændre eller slette tjenesten.
+{% if manage_url %}
+Administrér din tjeneste: {{ manage_url }}
+{% else %}
+Du administrerer tjenesten ved at åbne RPNV's hjemmeside og indtaste serienummeret.
+{% endif %}
+
+Hvis du ikke har oprettet tjenesten, kan du se bort fra denne e-mail{% if confirm_code %} – den slettes automatisk{% endif %}.
+
+– {{ site_name }}

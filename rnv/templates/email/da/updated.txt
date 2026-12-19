@@ -1,0 +1,26 @@
+Subject: Din togadvarsel {{ service.origin_name }} → {{ service.dest_name }} er ændret
+Hej,
+
+{% if by_admin %}
+en administrator har ændret din togadvarsel {{ service.serial }}.
+{% else %}
+din togadvarsel {{ service.serial }} er blevet ændret.
+{% endif %}
+
+Ændret:         {{ changes|join(", ") }}
+Strækning:      {{ service.origin_name }} → {{ service.dest_name }}
+Dage:           {{ service.days|days_label(lang) }}
+Afgange:        {{ service.window_start }}–{{ service.window_end }}
+{% if service.return_enabled %}
+Retur:          {{ service.return_start }}–{{ service.return_end }}
+{% endif %}
+{% if manage_url %}
+
+Administrér din tjeneste: {{ manage_url }}
+{% endif %}
+{% if not by_admin %}
+
+Hvis du ikke selv har lavet ændringen, kender en anden måske dit serienummer. Kontakt venligst administratoren{% if settings.contact_email %} ({{ settings.contact_email }}){% endif %}.
+{% endif %}
+
+– {{ site_name }}

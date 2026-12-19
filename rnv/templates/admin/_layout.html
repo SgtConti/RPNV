@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block body_class %}admin{% endblock %}
+{% block brand_href %}/admin/{% endblock %}
+{% block brand %}RPNV admin{% endblock %}
+{% block nav %}
+  <a href="/admin/" {% if active_nav == "dashboard" %}aria-current="page"{% endif %}>Dashboard</a>
+  <a href="/admin/services" {% if active_nav == "services" %}aria-current="page"{% endif %}>Services</a>
+  <a href="/admin/settings" {% if active_nav == "settings" %}aria-current="page"{% endif %}>Settings</a>
+  <a href="/admin/events" {% if active_nav == "events" %}aria-current="page"{% endif %}>Events</a>
+  <a href="/admin/emails" {% if active_nav == "emails" %}aria-current="page"{% endif %}>Emails</a>
+  <a href="/admin/privacy" {% if active_nav == "privacy" %}aria-current="page"{% endif %}>Privacy</a>
+  <a href="/admin/console" {% if active_nav == "console" %}aria-current="page"{% endif %}>API console</a>
+  <a href="/admin/security" {% if active_nav == "security" %}aria-current="page"{% endif %}>Security</a>
+  <form method="post" action="/admin/logout" class="nav-form">{{ m.csrf() }}<button type="submit" class="button button-small">Log out</button></form>
+{% endblock %}
+{% block language_switcher %}{% endblock %}
+{% block footer %}<span>RPNV {{ version }}</span><a href="/" target="_blank" rel="noopener">Public site</a>{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "admin/_layout.html" %}
+{% set active_nav = "services" %}
+{% block title %}Services – RPNV admin{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Services</h1>
+  <a class="button" href="/new" target="_blank" rel="noopener">Create via public form</a>
+</div>
+
+<nav class="tabs">
+  <a href="/admin/services{% if q %}?q={{ q|urlencode }}{% endif %}" {% if not status %}aria-current="page"{% endif %}>All</a>
+  {% for st in statuses %}
+  <a href="/admin/services?status={{ st }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if status == st %}aria-current="page"{% endif %}>{{ status_labels[st] }} <span class="count">{{ counts.get(st, 0) }}</span></a>
+  {% endfor %}
+</nav>
+
+<form method="get" action="/admin/services" class="filter-bar">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <input type="search" name="q" value="{{ q }}" placeholder="Serial, email, station or name" aria-label="Search">
+  <button type="submit" class="button">Search</button>
+</form>
+
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Serial</th><th>Service</th><th>When</th><th>Owner</th><th>Channel</th><th>Status</th><th>Sent</th><th>Created</th></tr></thead>
+  <tbody>
+  {% for svc in services %}
+    <tr>
+      <td><a href="/admin/services/{{ svc.id }}"><code>{{ svc.serial }}</code></a></td>
+      <td><a href="/admin/services/{{ svc.id }}">{{ svc.route_label }}</a>{% if svc.label %}<div class="muted small">{{ svc.label }}</div>{% endif %}</td>
+      <td class="nowrap">{{ svc.days|days_label }}<div class="muted small">{{ svc.window_start }}–{{ svc.window_end }}{% if svc.return_enabled %} / {{ svc.return_start }}–{{ svc.return_end }}{% endif %}</div></td>
+      <td>{{ svc.email }}<div class="muted small">{{ svc.lang|upper }}</div></td>
+      <td>{{ svc.channel }}{% if svc.channel == "telegram" and not svc.telegram_chat_id %}<div class="muted small">not connected</div>{% endif %}</td>
+      <td>{{ m.status_badge(svc.status, status_labels) }}{% if svc.delivery_fail_count %} <span class="badge badge-cancelled" title="{{ svc.delivery_last_error }}">delivery failing</span>{% endif %}</td>
+      <td>{{ svc.notifications_sent }}</td>
+      <td class="nowrap">{{ svc.created_at|localtime("%d.%m.%Y") }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="muted">No services found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ m.pagination(page, pages, "/admin/services?status=" ~ status ~ "&q=" ~ (q|urlencode) ~ "&") }}
+<p class="muted small">{{ total }} service(s)</p>
+{% endblock %}

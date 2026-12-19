@@ -1,0 +1,9 @@
+{
+  "stopLocationOrCoordLocation": [
+    {"StopLocation": {"id": "A=1@O=København H@X=12564824@Y=55672504@U=86@L=8600626@", "extId": "8600626", "name": "København H", "lon": 12.564824, "lat": 55.672504, "weight": 32767, "products": 3135}},
+    {"StopLocation": {"id": "A=1@O=Rådhuspladsen (Vesterbrogade)@L=8600627@", "extId": "", "name": "Rådhuspladsen (Vesterbrogade)", "products": 32}},
+    {"CoordLocation": {"id": "A=2@O=København, Vesterbrogade@X=12560000@Y=55670000@", "name": "København, Vesterbrogade", "type": "ADR"}},
+    {"StopLocation": {"id": "A=1@O=København Syd St.@L=8600742@", "extId": "8600742", "name": "København Syd St.", "productAtStop": [{"cls": "16"}, {"cls": "4"}]}}
+  ],
+  "serverVersion": "2.53.0"
+}

@@ -1,0 +1,64 @@
+<h1>Privacy policy</h1>
+<p class="muted">Last updated: {{ settings.privacy_updated }}</p>
+
+<h2>Who is responsible</h2>
+<p><strong>{{ controller }}</strong> is responsible for the processing of personal data in this service (the “data controller”).</p>
+{% if settings.privacy_address %}<p class="pre-line">{{ settings.privacy_address }}</p>{% endif %}
+{% if settings.privacy_contact %}<p>Questions about privacy: <a href="mailto:{{ settings.privacy_contact }}">{{ settings.privacy_contact }}</a></p>{% endif %}
+
+<h2>What RPNV does</h2>
+<p>RPNV watches the train connections you choose in Rejseplanen's timetable data and notifies you when a train is cancelled or delayed.</p>
+
+<h2>Which data we process</h2>
+<ul>
+  <li><strong>Email address</strong> – to send you the serial number, confirmation codes and important notices about your service, and the alerts themselves if you choose email.</li>
+  <li><strong>Service settings</strong> – stations, days, times, alert preferences, language and an optional name for the service.</li>
+  <li><strong>Delivery details</strong> for the channel you choose: for browser notifications the address and keys your browser creates for them, and the name of the browser; an ntfy topic (and access token), your Telegram chat ID, your Pushover user key, or a Gotify server address and application token.</li>
+  <li><strong>History</strong> – which notifications were sent and when, and which emails were sent to you.</li>
+  <li><strong>Technical data</strong> – your IP address is processed when you use the website. RPNV only keeps it briefly in memory to limit abuse and does not store it. Failed logins to the administration are logged with the IP address.</li>
+  <li><strong>Privacy requests</strong> – your email address, the type of request and how it was handled.</li>
+</ul>
+<p>RPNV uses no tracking, analytics or advertising, and your data is never sold or used for marketing.</p>
+
+<h2>Purposes and legal bases</h2>
+<ul>
+  <li>Providing the service you asked for – GDPR art. 6(1)(b).</li>
+  <li>Security and protection against abuse (rate limits, logs) – legitimate interest, art. 6(1)(f).</li>
+  <li>Handling and documenting privacy requests – legal obligation, art. 6(1)(c).</li>
+</ul>
+
+<h2>Who receives data</h2>
+<ul>
+  <li>{% if settings.privacy_hosting %}<span class="pre-line">{{ settings.privacy_hosting }}</span>{% else %}The hosting provider of this server and our email provider process data on our behalf.{% endif %}</li>
+  <li>Rejseplanen receives only station IDs and times – no personal data.</li>
+  {% if settings.map_enabled %}<li>Map images for the route map are fetched by this server from the map provider and cached here – your browser does not contact the map provider, so it does not learn your IP address.</li>{% endif %}
+  <li>The channel you choose receives your alerts and the identifier needed to deliver them: for browser notifications the push service of your browser's maker (for example Google, Mozilla, Apple or Microsoft), which cannot read them because they are encrypted; otherwise ntfy ({{ settings.ntfy_default_url or "ntfy" }}), Telegram, Pushover or the Gotify server you name. These services may process data outside the EU/EEA (for example in the USA) under their own privacy policies. Choose email or your own Gotify or ntfy server to avoid this.</li>
+</ul>
+
+<h2>How long data is kept</h2>
+<ul>
+  <li>Your service and its settings: until you delete it, or until it is deleted because of misuse.</li>
+  <li>Unconfirmed services: {{ settings.unverified_expiry_hours }} hours.</li>
+  <li>Notification history, event log and email log: {{ settings.retention_days }} days.</li>
+  <li>Privacy requests: {{ settings.privacy_request_retention_days }} days after they were handled.</li>
+</ul>
+
+<h2>Cookies</h2>
+<p>RPNV only uses cookies the website needs to work – no tracking cookies:</p>
+<ul>
+  <li><code>rnv_session</code> – keeps your service open in this browser (up to 30 days).</li>
+  <li><code>rnv_csrf</code> / <code>__Host-rnv_csrf</code> – protects the forms against misuse (30 days).</li>
+  <li><code>rnv_lang</code> and <code>rnv_theme</code> – your choice of language and colour theme, only set when you change them (1 year).</li>
+</ul>
+
+<h2>Your rights</h2>
+<p>You have the right of access, rectification, erasure, restriction of processing, data portability and to object (GDPR art. 15–21). With the serial number you can change or delete your service yourself at any time. Use the buttons below to request a copy of all data about you or its deletion – we answer within {{ settings.privacy_deadline_days }} days.</p>
+<p>You may complain to the Danish Data Protection Agency (Datatilsynet), Carl Jacobsens Vej 35, 2500 Valby, <a href="https://www.datatilsynet.dk" rel="noopener noreferrer">www.datatilsynet.dk</a>, or to the authority where you live.</p>
+
+<h2>Automated decisions</h2>
+<p>RPNV makes no automated decisions about you and creates no profiles.</p>
+
+{% if settings.privacy_extra %}
+<h2>Further information</h2>
+<p class="pre-line">{{ settings.privacy_extra }}</p>
+{% endif %}

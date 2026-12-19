@@ -1,0 +1,17 @@
+Subject: Your train notification services
+Hello,
+
+these train notification services are registered to this email address:
+
+{% for svc in services %}
+* {{ svc.serial }} – {{ svc.origin_name }} → {{ svc.dest_name }}, {{ svc.days|days_label(lang) }} {{ svc.window_start }}–{{ svc.window_end }} ({{ _(status_labels.get(svc.status, svc.status)) }})
+{% if links[svc.serial] %}
+  {{ links[svc.serial] }}
+{% endif %}
+{% endfor %}
+
+Keep the serial numbers safe – anybody who knows one can view, change or delete that service.
+
+If you did not ask for this email, you can ignore it.
+
+– {{ site_name }}

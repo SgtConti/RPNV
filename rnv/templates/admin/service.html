@@ -1,0 +1,121 @@
+{% extends "admin/_layout.html" %}
+{% set active_nav = "services" %}
+{% block title %}{{ svc.serial }} – RPNV admin{% endblock %}
+{% block content %}
+<p class="small"><a href="/admin/services">← All services</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ svc.display_name }}</h1>
+    <p class="muted"><code>{{ svc.serial }}</code> · {{ svc.email }}{% if svc.pending_email %} (changing to {{ svc.pending_email }}){% endif %} · created {{ svc.created_at|localtime }}</p>
+  </div>
+  {{ m.status_badge(svc.status, status_labels) }}
+</div>
+{% if svc.status_reason %}<div class="flash flash-info">Reason given: {{ svc.status_reason }}</div>{% endif %}
+{% if svc.status == "paused" and svc.resume_on %}<div class="flash flash-info">Paused by the owner until {{ svc.resume_on.strftime("%d.%m.%Y") }}: active again from that day.</div>{% endif %}
+{% if svc.delivery_fail_count %}<div class="flash flash-error">Delivery via {{ svc.channel }} failed {{ svc.delivery_fail_count }}× in a row: {{ svc.delivery_last_error }}</div>{% endif %}
+<p class="muted">Notified via <strong>{{ svc.channel }}</strong> in {{ "Danish" if svc.lang == "da" else "English" }}{% if svc.channel == "telegram" %} · {% if svc.telegram_chat_id %}connected (chat {{ svc.telegram_chat_id }}){% elif telegram_link %}not connected – <a href="{{ telegram_link }}" target="_blank" rel="noopener noreferrer">connect link</a>{% else %}not connected, no valid link{% endif %}{% elif svc.channel == "webpush" %} · {{ browsers|map(attribute="label")|join("; ") or "no browser connected" }}{% elif svc.channel == "ntfy" %} · topic <code>{{ svc.ntfy_topic }}</code>{% endif %}</p>
+
+<section class="card">
+  <h2>Actions</h2>
+  <div class="button-row">
+    <form method="post" action="/admin/services/{{ svc.id }}/action">{{ m.csrf() }}<input type="hidden" name="action" value="check"><button type="submit" class="button">Check now (dry run)</button></form>
+    <form method="post" action="/admin/services/{{ svc.id }}/action">{{ m.csrf() }}<input type="hidden" name="action" value="test"><button type="submit" class="button">Send test notification</button></form>
+    <form method="post" action="/admin/services/{{ svc.id }}/action">{{ m.csrf() }}<input type="hidden" name="action" value="resend"><button type="submit" class="button">Resend service email</button></form>
+    <form method="post" action="/admin/services/{{ svc.id }}/action">{{ m.csrf() }}<input type="hidden" name="action" value="reset_state"><button type="submit" class="button">Reset notification memory</button></form>
+    {% if svc.channel == "telegram" %}<form method="post" action="/admin/services/{{ svc.id }}/action">{{ m.csrf() }}<input type="hidden" name="action" value="telegram_link"><button type="submit" class="button">New Telegram link</button></form>{% endif %}
+  </div>
+
+  <form method="post" action="/admin/services/{{ svc.id }}/action" class="status-form">
+    {{ m.csrf() }}
+    <div class="field">
+      <label for="reason">Message to the owner <span class="muted">(optional, used for suspend/cancel/delete)</span></label>
+      <input id="reason" type="text" name="reason" maxlength="1000">
+    </div>
+    <label class="check"><input type="checkbox" name="notify_user" value="1" checked> Email the owner about the change</label>
+    <div class="button-row">
+      {% if svc.status != "active" %}<button type="submit" name="action" value="activate" class="button button-primary">{% if svc.status == "pending" %}Approve{% else %}Activate{% endif %}</button>{% endif %}
+      {% if svc.status not in ("suspended", "cancelled") %}<button type="submit" name="action" value="suspend" class="button">Suspend</button>{% endif %}
+      {% if svc.status != "cancelled" %}<button type="submit" name="action" value="cancel" class="button button-danger-outline">Cancel service</button>{% endif %}
+      <button type="submit" name="action" value="regenerate" class="button">New serial number</button>
+    </div>
+  </form>
+
+  <details class="danger-zone">
+    <summary>Delete permanently</summary>
+    <form method="post" action="/admin/services/{{ svc.id }}/action" class="inline-form">
+      {{ m.csrf() }}
+      <input type="hidden" name="action" value="delete">
+      <input type="hidden" name="notify_user" value="1">
+      <label class="check"><input type="checkbox" name="confirm" value="1" required> Delete this service and its history (the owner is emailed)</label>
+      <button type="submit" class="button button-danger">Delete</button>
+    </form>
+  </details>
+</section>
+
+{% if dry %}
+<section class="card">
+  <h2>Dry run</h2>
+  <p class="muted small">Fetched just now; nothing was stored or notified.</p>
+  {% for result in dry %}
+    <h3>{{ result.watch.route }}{% if result.window %} · {{ result.window[0].strftime("%a %d.%m.") }} {{ result.window[0]|hhmm }}–{{ result.window[1]|hhmm }}{% endif %}</h3>
+    {% if result.error %}<div class="flash flash-error">{{ result.error }}</div>{% else %}{{ m.journey_table(result.rows) }}{% endif %}
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Tracked trains</h2>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Departure</th><th>Train</th><th>Leg</th><th>Status</th><th>Notified</th><th>Updated</th></tr></thead>
+    <tbody>
+    {% for state in states %}{% set info = parse_summary(state.summary) %}
+      <tr class="row-{{ state.status }}">
+        <td class="nowrap">{{ state.planned_dep.strftime("%d.%m. %H:%M") }}</td>
+        <td>{{ info.get("name", state.journey_key) }}</td>
+        <td>{{ "return" if state.watch == "ret" else "outbound" }}</td>
+        <td>{{ state.status }}{% if state.status == "delayed" %} +{{ state.delay }} min{% endif %}</td>
+        <td>{{ state.notified_status or "–" }}{% if state.notified_status == "delayed" %} (+{{ state.notified_delay }}){% endif %}</td>
+        <td class="nowrap">{{ state.updated_at|localtime("%d.%m. %H:%M") }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">No trains tracked yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<h2 class="section-title">Settings</h2>
+<form method="post" action="/admin/services/{{ svc.id }}" class="service-form">
+  {{ m.csrf() }}
+  {% set mode = "admin" %}
+  {% include "public/_service_form.html" %}
+  <fieldset class="card">
+    <legend>Admin</legend>
+    <div class="field">
+      <label for="admin_note">Internal note</label>
+      <textarea id="admin_note" name="admin_note" rows="3">{{ svc.admin_note }}</textarea>
+    </div>
+    <label class="check"><input type="checkbox" name="notify_user" value="1"> Email the owner about these changes</label>
+  </fieldset>
+  <div class="actions"><button type="submit" class="button button-primary">Save</button></div>
+</form>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Events</h2>
+    <ul class="plain-list">
+      {% for event in events %}<li class="level-{{ event.level }}"><span class="muted small">{{ event.ts|localtime("%d.%m. %H:%M") }}</span> {{ event.message }}</li>
+      {% else %}<li class="muted">No events.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <h2>Emails</h2>
+    <ul class="plain-list">
+      {% for email in emails %}<li><span class="muted small">{{ email.created_at|localtime("%d.%m. %H:%M") }}</span> {{ email.subject }} – <span class="badge badge-{{ 'active' if email.status == 'sent' else ('cancelled' if email.status == 'failed' else 'pending') }}">{{ email.status }}</span></li>
+      {% else %}<li class="muted">No emails.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

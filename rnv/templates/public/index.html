@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ _("Free alerts for delayed and cancelled trains") }} – {{ settings.short_name }}{% endblock %}
+{% block structured_data %}
+  <script type="application/ld+json">{{ structured_data|tojson }}</script>
+{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">{{ _("Know before you go") }}</p>
+  <h1>{{ _("Alerts when your train is delayed or cancelled") }}</h1>
+  <p class="lead pre-line">{{ settings.intro_text_da if lang == "da" else settings.intro_text }}</p>
+  {% if settings.registration_enabled %}
+  <a class="button button-primary button-large" href="/new">{{ _("Create a notification service") }}</a>
+  {% endif %}
+</section>
+
+<div class="grid-2">
+  <section class="card card-accent">
+    <h2>{{ _("How it works") }}</h2>
+    <ol class="steps">
+      <li><strong>{{ _("Pick your route") }}</strong> – {{ _("two stations, the days you travel and when you leave.") }}</li>
+      <li><strong>{{ _("Choose how to be notified") }}</strong> – {{ _("by email, in your browser, or as a push message with ntfy, Telegram, Pushover, Discord or Gotify.") }}</li>
+      <li><strong>{{ _("Get notified") }}</strong> – {{ _("about cancellations and delays, before you leave home.") }}</li>
+    </ol>
+    <p class="muted small">{{ _("You receive a serial number. With it you can change, pause or delete the service at any time.") }}</p>
+  </section>
+
+  <section class="card" id="manage">
+    <h2>{{ _("Manage your service") }}</h2>
+    {% if managing %}<p>{{ _("This browser remembers a service.") }} <a href="/manage">{{ _("Open it") }}</a></p>{% endif %}
+    <form method="post" action="/lookup">
+      {{ m.csrf() }}
+      <div class="field">
+        <label for="serial">{{ _("Serial number") }}</label>
+        <input id="serial" name="serial" type="text" class="code-input" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" required>
+      </div>
+      <button type="submit" class="button button-primary">{{ _("Open service") }}</button>
+    </form>
+    <p class="small"><a href="/forgot">{{ _("Forgot your serial number?") }}</a></p>
+  </section>
+</div>
+
+<section class="card">
+  <h2>{{ _("Questions and answers") }}</h2>
+  {% for question, answer in faq %}
+  <h3>{{ question }}</h3>
+  <p>{{ answer }}</p>
+  {% endfor %}
+</section>
+{% endblock %}

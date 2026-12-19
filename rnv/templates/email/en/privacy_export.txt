@@ -1,0 +1,12 @@
+Subject: Your data from {{ site_name }}
+Hello,
+
+attached is a copy of all data {{ site_name }} stores about this email address (JSON file).
+{% if reply %}
+
+{{ reply }}
+{% endif %}
+
+If you have questions, just reply to this email.
+
+– {{ site_name }}

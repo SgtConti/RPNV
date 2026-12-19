@@ -1,0 +1,37 @@
+{% extends "admin/_layout.html" %}
+{% set active_nav = "emails" %}
+{% block title %}Emails – RPNV admin{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Emails</h1>
+  {% if counts.get("failed") %}
+  <form method="post" action="/admin/emails/retry">{{ m.csrf() }}<button type="submit" class="button">Retry all failed ({{ counts.failed }})</button></form>
+  {% endif %}
+</div>
+{% if not settings.smtp_configured %}<div class="flash flash-error">SMTP is not configured – <a href="/admin/settings#smtp">set it up</a>, then retry the failed emails.</div>{% endif %}
+<nav class="tabs">
+  <a href="/admin/emails" {% if not status %}aria-current="page"{% endif %}>All</a>
+  {% for st in ("pending", "sent", "failed") %}<a href="/admin/emails?status={{ st }}" {% if status == st %}aria-current="page"{% endif %}>{{ st }} <span class="count">{{ counts.get(st, 0) }}</span></a>{% endfor %}
+</nav>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Created</th><th>To</th><th>Subject</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for email in emails %}
+    <tr>
+      <td class="nowrap">{{ email.created_at|localtime("%d.%m. %H:%M") }}</td>
+      <td>{{ email.to_addr }}</td>
+      <td>
+        <details><summary>{{ email.subject }}</summary><pre class="code">{{ email.body }}</pre></details>
+        {% if email.last_error %}<div class="text-bad small">{{ email.last_error }}</div>{% endif %}
+      </td>
+      <td>{{ email.status }}{% if email.attempts %} <span class="muted small">({{ email.attempts }} attempt{{ "s" if email.attempts > 1 }})</span>{% endif %}</td>
+      <td>{% if email.status == "failed" %}<form method="post" action="/admin/emails/retry">{{ m.csrf() }}<input type="hidden" name="id" value="{{ email.id }}"><button type="submit" class="button button-small">Retry</button></form>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No emails.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{
+  "Departure": [
+    {
+      "name": "Re 4521", "type": "ST", "stop": "Roskilde St.",
+      "stopid": "A=1@O=Roskilde St.@X=12088550@Y=55639093@U=86@L=8600617@", "stopExtId": "8600617",
+      "prognosisType": "PROGNOSED", "time": "07:10:00", "date": "2026-11-02", "track": "3",
+      "rtTime": "07:22:00", "rtDate": "2026-11-02", "rtTrack": "4", "reachable": true,
+      "direction": "Østerport St.", "directionFlag": "1",
+      "JourneyDetailRef": {"ref": "2|#VN#1#ST#1762000000#PI#0#ZI#123#TA#0#DA#21126#1S#8600000#ZE#4521#ZB#Re 4521#"},
+      "JourneyStatus": "P",
+      "ProductAtStop": {"name": "Re 4521", "internalName": "Re 4521", "displayNumber": "4521", "num": "4521", "catOut": "Re", "catIn": "004", "catCode": "2", "cls": "4", "catOutS": "004", "catOutL": "Re", "operatorCode": "DSB", "operator": "DSB"},
+      "Product": [{"name": "Re 4521", "catOutL": "Re", "cls": "4", "routeIdxFrom": 5, "routeIdxTo": 9}],
+      "Notes": {"Note": [
+        {"value": "Toget har lav indstigning", "key": "BE", "type": "A", "priority": 0},
+        {"value": "Forsinket pga. signalfejl", "key": "text.realtime.journey.delay", "type": "R"}
+      ]},
+      "Messages": {"Message": [
+        {"id": "HIM1", "act": true, "head": "Signalfejl ved Hedehusene", "lead": "Forvent forsinkelser.", "text": "Forvent forsinkelser.", "priority": 50},
+        {"id": "HIM2", "act": false, "head": "Old message", "lead": "Not active any more", "priority": 10}
+      ]},
+      "Stops": {"Stop": [
+        {"name": "Roskilde St.", "id": "A=1@O=Roskilde St.@L=8600617@", "extId": "8600617", "routeIdx": 5, "depTime": "07:10:00", "depDate": "2026-11-02", "rtDepTime": "07:22:00", "rtDepDate": "2026-11-02", "depTrack": "3", "rtDepTrack": "4"},
+        {"name": "Høje Taastrup St.", "id": "A=1@O=Høje Taastrup St.@L=8600030@", "extId": "8600030", "routeIdx": 7, "arrTime": "07:20:00", "arrDate": "2026-11-02", "depTime": "07:21:00", "depDate": "2026-11-02", "rtArrTime": "07:31:00", "rtArrDate": "2026-11-02", "rtDepTime": "07:32:00", "rtDepDate": "2026-11-02"},
+        {"name": "København H", "id": "A=1@O=København H@L=8600626@", "extId": "8600626", "routeIdx": 9, "arrTime": "07:35:00", "arrDate": "2026-11-02", "depTime": "07:38:00", "depDate": "2026-11-02", "rtArrTime": "07:46:00", "rtArrDate": "2026-11-02", "arrTrack": "5", "rtArrTrack": "6"}
+      ]},
+      "platform": {"type": "PL", "text": "3"},
+      "rtPlatform": {"type": "PL", "text": "4"}
+    },
+    {
+      "name": "IC 832", "type": "ST", "stop": "Roskilde St.", "stopExtId": "8600617",
+      "time": "07:20:00", "date": "2026-11-02", "track": "1",
+      "cancelled": true, "reachable": false, "direction": "København H",
+      "ProductAtStop": {"name": "IC 832", "catOutL": "IC", "cls": "1"},
+      "Stops": {"Stop": [
+        {"name": "Roskilde St.", "extId": "8600617", "depTime": "07:20:00", "depDate": "2026-11-02", "cancelled": true},
+        {"name": "København H", "extId": "8600626", "arrTime": "07:42:00", "arrDate": "2026-11-02", "cancelled": true}
+      ]}
+    },
+    {
+      "name": "Re 4523", "stop": "Roskilde St.", "stopExtId": "8600617",
+      "time": "07:30:00", "date": "2026-11-02", "track": "3", "rtTime": "07:31:00", "rtDate": "2026-11-02",
+      "partCancelled": "true", "direction": "Østerport St.",
+      "ProductAtStop": {"name": "Re 4523", "catOutL": "Re", "cls": "4"},
+      "Stops": {"Stop": [
+        {"name": "Roskilde St.", "extId": "8600617", "depTime": "07:30:00", "depDate": "2026-11-02"},
+        {"name": "Høje Taastrup St.", "extId": "8600030", "arrTime": "07:40:00", "arrDate": "2026-11-02"},
+        {"name": "København H", "extId": "8600626", "arrTime": "07:55:00", "arrDate": "2026-11-02", "cancelled": true}
+      ]}
+    },
+    {
+      "name": "Re 4525", "stop": "Roskilde St.", "stopExtId": "8600617",
+      "time": "07:50:00", "date": "2026-11-02", "track": "2", "direction": "Østerport St.",
+      "ProductAtStop": {"name": "Re 4525", "catOutL": "Re", "cls": "4"},
+      "Stops": {"Stop": {"name": "København H", "extId": "000008600626", "arrTime": "08:15:00", "arrDate": "2026-11-02"}}
+    },
+    {
+      "name": "Re 5560", "stop": "Roskilde St.", "stopExtId": "8600617",
+      "time": "07:55:00", "date": "2026-11-02", "track": "6", "direction": "Kalundborg St.",
+      "ProductAtStop": {"name": "Re 5560", "catOutL": "Re", "cls": "4"},
+      "Stops": {"Stop": [
+        {"name": "Roskilde St.", "extId": "8600617", "depTime": "07:55:00", "depDate": "2026-11-02"},
+        {"name": "Holbæk St.", "extId": "8600603", "arrTime": "08:20:00", "arrDate": "2026-11-02"}
+      ]}
+    }
+  ],
+  "TechnicalMessages": {"TechnicalMessage": [{"value": "2026-11-02 06:58:00", "key": "requestTime"}]},
+  "serverVersion": "2.53.0",
+  "dialectVersion": "2.45-Rejseplanen",
+  "planRtTs": "2026-11-02T06:58:00+01:00",
+  "requestId": "fixture"
+}

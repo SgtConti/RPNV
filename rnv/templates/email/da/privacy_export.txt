@@ -1,0 +1,12 @@
+Subject: Dine data fra {{ site_name }}
+Hej,
+
+vedhæftet er en kopi af alle de oplysninger, {{ site_name }} har gemt om denne e-mailadresse (JSON-fil).
+{% if reply %}
+
+{{ reply }}
+{% endif %}
+
+Hvis du har spørgsmål, kan du blot svare på denne e-mail.
+
+– {{ site_name }}

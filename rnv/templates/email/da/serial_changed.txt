@@ -1,0 +1,17 @@
+Subject: Nyt serienummer til din togadvarsel
+Hej,
+
+{% if by_owner %}
+som ønsket er serienummeret for din togadvarsel ({{ service.origin_name }} → {{ service.dest_name }}) blevet udskiftet. Browsere, der stadig anvendte det gamle nummer, har mistet adgangen.
+{% else %}
+administratoren har udskiftet serienummeret for din togadvarsel ({{ service.origin_name }} → {{ service.dest_name }}).
+{% endif %}
+
+Gammelt serienummer: {{ old_serial }} (gælder ikke længere)
+Nyt serienummer:     {{ service.serial }}
+{% if manage_url %}
+
+Administrér din tjeneste: {{ manage_url }}
+{% endif %}
+
+– {{ site_name }}

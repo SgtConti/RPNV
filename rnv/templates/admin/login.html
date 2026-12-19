@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Admin login – {{ settings.site_name }}{% endblock %}
+{% block brand_href %}/admin/login{% endblock %}
+{% block brand %}RPNV admin{% endblock %}
+{% block nav %}{% endblock %}
+{% block language_switcher %}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Admin login</h1>
+  <form method="post" action="/admin/login">
+    {{ m.csrf() }}
+    <div class="field">
+      <label for="password">Password or admin token</label>
+      <input id="password" type="password" name="password" required autocomplete="current-password" autofocus>
+    </div>
+    <button type="submit" class="button button-primary">Continue</button>
+  </form>
+  <p class="muted small">After the password you will be asked for a code from your authenticator app.</p>
+</section>
+{% endblock %}

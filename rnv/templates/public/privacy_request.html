@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ _("Data request") }} – {{ settings.short_name }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{% if kind == "deletion" %}{{ _("Request deletion of my data") }}{% else %}{{ _("Request a copy of my data") }}{% endif %}</h1>
+  <form method="post" action="/privacy/request">
+    {{ m.csrf() }}
+    <div class="hp" aria-hidden="true"><label>{{ _("Leave empty") }} <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="field">
+      <span class="label">{{ _("Request") }}</span>
+      <label class="radio"><input type="radio" name="kind" value="access" {% if kind == "access" %}checked{% endif %}> {{ _("A copy of all data about me") }}</label>
+      <label class="radio"><input type="radio" name="kind" value="deletion" {% if kind == "deletion" %}checked{% endif %}> {{ _("Deletion of all data about me") }}</label>
+    </div>
+    <div class="field">
+      <label for="email">{{ _("Email address") }}</label>
+      <input id="email" type="email" name="email" value="{{ email }}" required autocomplete="email">
+      <p class="hint">{{ _("The address you used for your services. We send a confirmation link to it, so only the owner of the address can make the request.") }}</p>
+      {{ m.error(errors, "email") }}
+    </div>
+    <div class="field">
+      <label for="message">{{ _("Message") }} <span class="muted">({{ _("optional") }})</span></label>
+      <textarea id="message" name="message" rows="3" maxlength="2000">{{ message }}</textarea>
+    </div>
+    <button type="submit" class="button button-primary">{{ _("Send request") }}</button>
+  </form>
+  <p class="small"><a href="/privacy">{{ _("Back to the privacy policy") }}</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+Subject: {{ title }}
+{{ body }}
+
+--
+You receive this email because of your train alert {{ serial }}.
+{% if manage_url %}
+Change or stop the alerts: {{ manage_url }}
+{% endif %}

@@ -1,0 +1,44 @@
+Subject: Your train notification service {{ service.origin_name }} → {{ service.dest_name }}
+Hello,
+
+here are the details of your train notification service.
+
+Serial number:  {{ service.serial }}
+Route:          {{ service.origin_name }} → {{ service.dest_name }}
+Days:           {{ service.days|days_label(lang) }}
+Departures:     {{ service.window_start }}–{{ service.window_end }}
+{% if service.return_enabled %}
+Return:         {{ service.return_start }}–{{ service.return_end }}
+{% endif %}
+Notified via:   {{ _(service.channel|channel_label) }}
+
+{% if confirm_code %}
+Please confirm your email address to start the monitoring:
+{% if confirm_url %}
+{{ confirm_url }}
+
+{% endif %}
+Confirmation code: {{ confirm_code }}
+(You can also enter the code on your service page. It is valid for {{ settings.unverified_expiry_hours }} hours.)
+
+{% elif needs_approval %}
+An administrator will review the service and activate it soon.
+
+{% endif %}
+{% if service.channel == "telegram" %}
+To receive the alerts in Telegram, open your service page and press "Connect Telegram".
+
+{% elif service.channel == "ntfy" %}
+To receive the alerts, subscribe to the topic "{{ service.ntfy_topic }}" in the ntfy app.
+
+{% endif %}
+Keep the serial number safe – anybody who knows it can view, change or delete the service.
+{% if manage_url %}
+Manage your service: {{ manage_url }}
+{% else %}
+To manage the service, open the RPNV website and enter the serial number.
+{% endif %}
+
+If you did not create this service, you can ignore this email{% if confirm_code %} – it will be deleted automatically{% endif %}.
+
+– {{ site_name }}

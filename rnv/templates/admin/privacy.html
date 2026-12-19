@@ -1,0 +1,33 @@
+{% extends "admin/_layout.html" %}
+{% set active_nav = "privacy" %}
+{% block title %}Privacy requests – RPNV admin{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Privacy requests</h1>
+  <a class="button" href="/privacy" target="_blank" rel="noopener">View privacy policy</a>
+</div>
+<p class="muted">Requests for a copy of one's data (access) or for its deletion. They appear here as <em>open</em> once the sender has confirmed them by email; answer within {{ settings.privacy_deadline_days }} days.</p>
+<nav class="tabs">
+  <a href="/admin/privacy?status=all" {% if status not in statuses %}aria-current="page"{% endif %}>All</a>
+  {% for st in statuses %}<a href="/admin/privacy?status={{ st }}" {% if status == st %}aria-current="page"{% endif %}>{{ st }} <span class="count">{{ counts.get(st, 0) }}</span></a>{% endfor %}
+</nav>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>#</th><th>Received</th><th>Type</th><th>Email</th><th>Status</th><th>Answer by</th></tr></thead>
+  <tbody>
+  {% for row in rows %}{% set item = row.item %}
+    <tr class="{% if row.overdue %}row-cancelled{% endif %}">
+      <td><a href="/admin/privacy/{{ item.id }}">#{{ item.id }}</a></td>
+      <td class="nowrap">{{ item.created_at|localtime("%d.%m.%Y %H:%M") }}</td>
+      <td><a href="/admin/privacy/{{ item.id }}">{{ "Copy of data" if item.kind == "access" else "Deletion" }}</a></td>
+      <td>{{ item.email }}</td>
+      <td><span class="badge badge-{{ {'open': 'pending', 'completed': 'active', 'rejected': 'cancelled'}.get(item.status, 'muted') }}">{{ item.status }}</span></td>
+      <td class="nowrap">{% if row.due %}{{ row.due|localtime("%d.%m.%Y") }}{% if row.overdue %} <strong class="text-bad">overdue</strong>{% endif %}{% else %}–{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">No requests.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

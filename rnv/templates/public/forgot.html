@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ _("Forgot your serial number?") }} – {{ settings.short_name }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ _("Forgot your serial number?") }}</h1>
+  {% if sent %}
+  <p>{{ _("If services are registered to that address, we have emailed their serial numbers. Please check your inbox – and the spam folder.") }}</p>
+  <p><a class="button" href="/">{{ _("Back to the front page") }}</a></p>
+  {% else %}
+  <p>{{ _("Enter the email address you used. We will email you the serial numbers of your services.") }}</p>
+  <form method="post" action="/forgot">
+    {{ m.csrf() }}
+    <div class="field">
+      <label for="email">{{ _("Email address") }}</label>
+      <input id="email" type="email" name="email" required autocomplete="email">
+    </div>
+    <button type="submit" class="button button-primary">{{ _("Email my serial numbers") }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

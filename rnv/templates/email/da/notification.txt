@@ -1,0 +1,8 @@
+Subject: {{ title }}
+{{ body }}
+
+--
+Du får denne e-mail på grund af din togadvarsel {{ serial }}.
+{% if manage_url %}
+Ændr eller stop beskederne: {{ manage_url }}
+{% endif %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ _("Create an alert for your train") }} – {{ settings.short_name }}{% endblock %}
+{% block description %}{{ _("Pick stations, days and travel time, and get an email or push message when your train is cancelled or delayed. Free, no account.") }}{% endblock %}
+{% block content %}
+<h1>{{ _("New notification service") }}</h1>
+<p class="lead">{{ _("Choose your route and travel times. RPNV watches Rejseplanen and notifies you when a train is cancelled or delayed.") }}</p>
+<form method="post" action="/new" class="service-form">
+  {{ m.csrf() }}
+  <div class="hp" aria-hidden="true"><label>{{ _("Leave empty") }} <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+  {% set mode = "create" %}
+  {% include "public/_service_form.html" %}
+  <div class="actions">
+    <button type="submit" class="button button-primary button-large">{{ _("Create service") }}</button>
+  </div>
+</form>
+{% endblock %}

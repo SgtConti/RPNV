@@ -1,0 +1,10 @@
+Subject: Your data request
+Hello,
+
+we could not carry out your request {% if kind == "deletion" %}to delete your data{% else %}for a copy of your data{% endif %}.
+
+{{ reply }}
+
+If you have questions, just reply to this email.
+
+– {{ site_name }}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Source code and license") }} – {{ settings.short_name }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ _("Source code and license") }}</h1>
+  <p>{{ _("RPNV is free software. You may use, study, share and change it under the terms of the GNU Affero General Public License (AGPL), version 3 or later. It comes without any warranty.") }}</p>
+  {% if settings.source_url %}<p>{{ _("Source code") }}: <a href="{{ settings.source_url }}" rel="noopener">{{ settings.source_url }}</a></p>{% endif %}
+  <p class="muted">Copyright © 2026 SgtConti</p>
+  {% if lang == "da" %}<p class="muted">{{ _("Only the English license text is legally valid:") }}</p>{% endif %}
+  <pre class="license-text" lang="en">{{ license_text }}</pre>
+</section>
+{% endblock %}

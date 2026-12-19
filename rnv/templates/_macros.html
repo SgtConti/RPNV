@@ -1,0 +1,50 @@
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{%- endmacro %}
+
+{% macro error(errors, name) -%}
+{% if errors.get(name) %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro status_badge(status, labels) -%}
+<span class="badge badge-{{ status }}">{{ _(labels.get(status, status)) }}</span>
+{%- endmacro %}
+
+{% macro journey_status(row) -%}
+{% if row.status == "cancelled" %}<span class="badge badge-cancelled">{{ _("Cancelled") }}</span>
+{% elif row.status == "delayed" %}<span class="badge badge-delayed">+{{ row.delay }} min</span>
+{% elif row.journey.rt_dep %}<span class="badge badge-active">{{ _("On time") }}</span>
+{% else %}<span class="badge badge-muted">{{ _("Planned") }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro journey_table(rows) -%}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>{{ _("Train") }}</th><th>{{ _("Departure") }}</th><th>{{ _("Arrival") }}</th><th>{{ _("Track") }}</th><th>{{ _("Status") }}</th></tr></thead>
+  <tbody>
+  {% for row in rows %}{% set j = row.journey %}
+    <tr class="{{ 'row-' ~ row.status }}">
+      <td>{{ j.name }}{% if j.direction %}<div class="muted small">{{ _("towards {place}", place=j.direction) }}</div>{% endif %}</td>
+      <td>{{ j.planned_dep|hhmm }}{% if j.rt_dep and j.rt_dep != j.planned_dep %} <span class="rt">→ {{ j.rt_dep|hhmm }}</span>{% endif %}</td>
+      <td>{% if j.planned_arr %}{{ j.planned_arr|hhmm }}{% if j.rt_arr and j.rt_arr != j.planned_arr %} <span class="rt">→ {{ j.rt_arr|hhmm }}</span>{% endif %}{% else %}–{% endif %}</td>
+      <td>{{ j.dep_track_label or "–" }}</td>
+      <td>{{ journey_status(row) }}{% if j.cancelled and j.cancel_reason not in ("", "cancelled") %}<div class="muted small">{{ reason_text(j.cancel_reason, j.cancel_detail, lang) }}</div>{% endif %}
+        {% for m in j.messages %}<div class="muted small">ℹ️ {{ m }}</div>{% endfor %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">{{ _("No trains in this time window.") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}
+
+{% macro pagination(page, pages, base) -%}
+{% if pages > 1 %}
+<nav class="pagination">
+  {% if page > 1 %}<a class="button button-small" href="{{ base }}page={{ page - 1 }}">← {{ _("Previous") }}</a>{% endif %}
+  <span class="muted">{{ _("Page {page} of {pages}", page=page, pages=pages) }}</span>
+  {% if page < pages %}<a class="button button-small" href="{{ base }}page={{ page + 1 }}">{{ _("Next") }} →</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}

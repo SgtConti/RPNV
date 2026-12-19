@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ _("Service created") }} – {{ settings.short_name }}{% endblock %}
+{% block content %}
+<section class="card narrow card-accent">
+  <h1>{{ _("Your service is ready") }}</h1>
+  <p>{{ _("This is your serial number. Keep it safe: you need it to view, change or delete the service – and anybody who knows it can do the same.") }}</p>
+  <div class="serial">
+    <code id="serial-value">{{ svc.serial }}</code>
+    <button type="button" class="button button-small" data-copy="serial-value" data-copied="{{ _("Copied") }}">{{ _("Copy") }}</button>
+  </div>
+  <p class="muted small">{{ _("We have also emailed it to {email}.", email=svc.email) }}</p>
+
+  {% if svc.status == "unverified" %}
+  <div class="flash flash-info">
+    <strong>{{ _("One more step:") }}</strong> {{ _("we sent a confirmation code to {email}. Open the link in the email, or enter the code on your service page. Monitoring starts once your address is confirmed.", email=svc.email) }}
+  </div>
+  {% elif svc.status == "pending" %}
+  <div class="flash flash-info">{{ _("An administrator will review your service and activate it. You will get an email.") }}</div>
+  {% endif %}
+
+  {% if svc.channel == "telegram" %}
+  <h2>{{ _("Connect Telegram") }}</h2>
+  {% if telegram_link %}
+  <p>{{ _("Open this link on the device where you use Telegram and press Start:") }}</p>
+  <p><a class="button button-primary" href="{{ telegram_link }}" target="_blank" rel="noopener noreferrer">{{ _("Connect Telegram") }}</a></p>
+  {% else %}
+  <p class="muted">{{ _("The Telegram link is not available right now – you find it later on your service page.") }}</p>
+  {% endif %}
+  {% elif svc.channel == "webpush" %}
+  {% include "public/_webpush.html" %}
+  {% elif svc.channel == "ntfy" %}
+  <h2>{{ _("Subscribe in the ntfy app") }}</h2>
+  <p>{{ _("Add a subscription to the topic {topic} in the ntfy app.", topic=svc.ntfy_topic) }}</p>
+  {% endif %}
+
+  {% if svc.status == "active" %}
+  <p>{{ _("Monitoring is active. Check that notifications reach you:") }}</p>
+  <form method="post" action="/manage/test">{{ m.csrf() }}<button type="submit" class="button">{{ _("Send a test notification") }}</button></form>
+  {% endif %}
+  <p class="actions"><a class="button button-primary" href="/manage">{{ _("Go to your service") }}</a></p>
+</section>
+{% endblock %}
